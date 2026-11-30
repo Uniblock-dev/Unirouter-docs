@@ -73,7 +73,7 @@ See [Models](/features/models).
 - **Fetch the model list instead of hard-coding it.** Every hard-coded model id is a deploy you may have to rush out later. Call `GET /v1/models` and treat the result as what’s available right now.
 - **Check** `shutdown_date `**only for the models you use.** Filter the list to the ids your app sends, and you’ll see what’s ending and when.
 - **Plan around deprecations, and treat sunsets as deadlines.** The two dates are usually months apart. That gap is your time to switch, and it’s why both dates are published.
-- **Test a replacement before you switch to it.** When `replacement_model_id` is set, it's the successor the provider named. Add the prefix from the model you're replacing, check Model capabilities for the new model, and test it before you switch. It may handle your prompts differently, cost more or less, or have different capabilities.
+- **Test a replacement before you switch to it.** When `replacement_model_id` is set, it's the successor the provider named. Add the prefix from the model you're replacing, check [Model capabilities](/features/model-capabilities) for the new model, and test it before you switch. It may handle your prompts differently, cost more or less, or have different capabilities.
 - **Each model id belongs to one provider.** If one provider shuts a model down, another provider might still serve it under a different id and price. See [Models](https://docs.hopscotchlabs.ai/features/models.md) for how ids are structured.
 
 ## What is not here
