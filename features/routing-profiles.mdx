@@ -201,7 +201,7 @@ name the profile slug you sent and no member of it; the list behind the slug is 
 | `profile/<identifier>` names a profile that is archived or never existed. The two are refused identically. | 503 | `no_provider_configured` | Check the identifier on the Routing screen. Create a new profile under a new identifier if the old one is archived. |
 | None of the members of a profile can be served right now, or none of them could be routed at all. Ours to sort out where it is a routing gap. | 503 | `no_provider_configured` | Retry with backoff. Note the request id for support. |
 | `hopscotch/auto` has no list for your cost tier, or nothing on it can be served at that moment. | 404 | `model_not_available` | Create a route and make it the default. The message also suggests picking another cost tier on the Routing screen, which the dashboard cannot do today. The route never falls back to a tier you are not on. |
-| A model in the request has been retired by its provider. | 404 | `model_not_available` | Retrying will not help. Move to the replacement named in the catalog, if one is given. |
+| A model in the request has been retired by its provider. | 404 | `model_not_available` | Retrying will not help. If the catalog gives a `replacement_model_id`, add the retired model's provider prefix to it and move to that, for example `openai-main/gpt-6-luna`. See [Model lifecycle]. |
 
 The full error envelope and the status map are on [Errors and refusals](/api-reference/errors).
 
