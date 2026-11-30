@@ -1858,7 +1858,7 @@
             }
           },
           "413": {
-            "description": "The request body is larger than the 33554432 byte maximum this endpoint accepts for a conversation, so it was refused at the door. A body that declares a length above the ceiling is refused without being read; otherwise the bytes are counted as they arrive, even when Content-Length is missing or understated, and reading stops at the ceiling. No credit was held, no model was called and nothing was charged. The model's own context and token limits still apply, and every other endpoint keeps its 8388608 byte maximum.",
+            "description": "The request body is larger than the 33554432 byte maximum this endpoint accepts for a conversation, so it was refused at the door. A body that declares a length above the ceiling is refused without being read; otherwise the bytes are counted as they arrive, even when Content-Length is missing or understated, and reading stops at the ceiling. No credit was held, no model was called and nothing was charged. The model's own context and token limits still apply, and every other endpoint keeps its 8388608 byte maximum. A body over 8388608 bytes that names unirouter/auto, hopscotch/auto or a profile/ id is also refused 413, with a null code, because those ids pick a route by reading the whole conversation, which is read in full only up to 8388608 bytes; nothing was sent to a model and nothing was charged. Name a provider/model id directly.",
             "headers": {
               "x-hopscotch-request-id": {
                 "$ref": "#/responseHeaders/RequestId"
@@ -5458,7 +5458,7 @@
             }
           },
           "413": {
-            "description": "The request body is larger than the 33554432 byte maximum this endpoint accepts for a conversation, so it was refused at the door. A body that declares a length above the ceiling is refused without being read; otherwise the bytes are counted as they arrive, even when Content-Length is missing or understated, and reading stops at the ceiling. No credit was held, no model was called and nothing was charged. The model's own context and token limits still apply, and every other endpoint keeps its 8388608 byte maximum.",
+            "description": "The request body is larger than the 33554432 byte maximum this endpoint accepts for a conversation, so it was refused at the door. A body that declares a length above the ceiling is refused without being read; otherwise the bytes are counted as they arrive, even when Content-Length is missing or understated, and reading stops at the ceiling. No credit was held, no model was called and nothing was charged. The model's own context and token limits still apply, and every other endpoint keeps its 8388608 byte maximum. A body over 8388608 bytes that names unirouter/auto, hopscotch/auto or a profile/ id is also refused 413, with a null code, because those ids pick a route by reading the whole conversation, which is read in full only up to 8388608 bytes; nothing was sent to a model and nothing was charged. Name a provider/model id directly.",
             "headers": {
               "x-hopscotch-request-id": {
                 "$ref": "#/responseHeaders/RequestId"
