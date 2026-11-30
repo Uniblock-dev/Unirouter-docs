@@ -55,6 +55,10 @@ In `GET /v1/models/{id}`, three fields inside the `uniblock` block give you the 
 
 Expect `replacement_model_id` to be `null` most of the time. We only fill it in when the provider has named a successor. We never guess, because you'd act on a wrong guess and move to the wrong model.
 
+When it's set, it's the successor's name exactly as the provider writes it on their deprecation page, so **it has no provider prefix**. To call it, **add the prefix** from the model you're replacing.
+
+If you send the name without a prefix, you get `400 model_id_not_pinned`.
+
 ## What happens when a model reaches its sunset
 
 The model is removed from `GET /v1/models` and from the Models screen, and any request that names it is refused.
