@@ -42,12 +42,27 @@ for a key we will not accept, and what a key does and does not grant.
 | `GET /v1/models` | List the models available to call. |
 | `GET /v1/models/{id}` | Read one model's entry. |
 | `GET /v1/usage/{id}` | Read the tokens and charge of one of your own requests. |
+| `GET /v1/balance` | Read the workspace balance available to spend. |
+| `GET /v1/credits` | Read the workspace credit totals. |
+| `GET /v1/usage` | Read charged spend, tokens and requests by day and model. |
+| `GET /v1/key/usage` | Read this key's spend and its credit limit. |
+| `GET /v1/key` | The same figures as JSON numbers. |
+| `POST /v1/images/generations` | Generate an image. |
+| `POST /v1/images/edits` | Edit an uploaded image. |
+| `POST /v1/audio/speech` | Turn text into speech. |
+| `POST /v1/audio/transcriptions` | Transcribe uploaded audio. |
+| `POST /v1/audio/translations` | Translate uploaded audio into English. |
+| `POST /v1/videos` | Create a video job. |
+| `GET /v1/videos/{id}` | Read a video job's current state. |
+| `DELETE /v1/videos/{id}` | Cancel or delete a video job. |
+| `GET /v1/videos/{id}/content` | Stream a finished video's bytes. |
 
-Any other path under `/v1` answers `404` with the code
-`endpoint_not_supported` in the standard error body, so an endpoint we do not
-serve fails the same way every time rather than in a new way per path. A method
-we do not serve on a path we do is different: that is a `405` with
-`method_not_allowed` and an `Allow` header.
+The table lists the paths this site publishes. A path under `/v1` that this
+release does not serve answers `404` with the code `endpoint_not_supported` in
+the standard error body, so an endpoint we do not serve fails the same way
+every time rather than in a new way per path. A method we do not serve on a
+path we do is different: that is a `405` with `method_not_allowed` and an
+`Allow` header.
 
 The dashboard has its own private API behind your browser session. It is not an
 integration surface, it is not documented here, and it is not covered by
