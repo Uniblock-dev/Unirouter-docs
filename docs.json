@@ -93,6 +93,12 @@
                   "resources/use-cases/flashcard-and-quiz-generator",
                   "resources/use-cases/interview-coach"
                 ]
+              },
+              {
+                "group": "Productivity And Business",
+                "pages": [
+                  "receipt-and-invoice-extractor"
+                ]
               }
             ]
           }
