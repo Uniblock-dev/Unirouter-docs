@@ -13,4 +13,6 @@ Paste your notes or upload a .txt or .md file, and the app turns them into a sum
 
 The server uses the standard OpenAI SDK pointed at Hopscotch, so connecting took a new base URL and an API key stored in an environment variable. Hopscotch provides the model list, passes structured output requests through to the model, and returns the token usage the server logs in place of note text.
 
+- **Pick any model, keep the same code:** The model picker loads from `GET /v1/models` and shows only models whose `endpoint_families` support chat. Switching models doesn't change any code.
+
 ## Results
