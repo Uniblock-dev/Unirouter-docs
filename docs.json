@@ -100,6 +100,13 @@
                   "resources/use-cases/receipt-and-invoice-extractor",
                   "resources/use-cases/meeting-notes-summarizer"
                 ]
+              },
+              {
+                "group": "Lifestyle And Consumer",
+                "pages": [
+                  "resources/use-cases/travel-itinerary-planner",
+                  "resources/use-cases/interior-design-visualizer"
+                ]
               }
             ]
           }
