@@ -1,0 +1,24 @@
+---
+title: "Meeting Notes Summarizer"
+description: "Turn messy notes into a clean summary you can scan in under a minute."
+status: "write-now"
+---
+
+An AI notes summarizer built on Hopscotch. Paste or upload meeting notes, lectures, or brain dumps and get a summary with key points, decisions, and action items, then edit and export it.
+
+## Overview
+
+Paste your notes or upload a .txt or .md file, and the app turns them into a summary with a TL;DR, key points, decisions, action items, and open questions. It only uses what's in your notes, and it can handle long ones by splitting them into parts. You can edit the summary, export it to Markdown, and reopen past summaries from your history.
+
+## How Hopscotch Helped
+
+The server uses the standard OpenAI SDK pointed at Hopscotch, so connecting took a new base URL and an API key stored in an environment variable. Hopscotch provides the model list, passes structured output requests through to the model, and returns the token usage the server logs in place of note text.
+
+- **Pick any model, keep the same code:** The model picker loads from `GET /v1/models` and shows only models whose `endpoint_families` support chat. Switching models doesn't change any code.
+- **Structured JSON where the model supports it:** The model catalog shows which models support JSON output. For those, the app sends a JSON schema with the request. For the rest, the prompt asks for JSON only. Hopscotch passes the schema through unchanged.
+
+## Results
+
+![Meeting Notes Summarizer, first screen](/images/meeting-notes-summarizer-1.png "Meeting Notes Summarizer 1")
+
+![Meeting Notes Summarizer, second screen](/images/meeting-notes-summarizer-2.png "Meeting Notes Summarizer 2")
