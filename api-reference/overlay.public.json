@@ -5920,7 +5920,7 @@
                   "model": {
                     "type": "string",
                     "description": "The exact provider-qualified ID from GET /v1/models, for a model whose endpoint_families include audio_speech.",
-                    "example": "openai/tts-1"
+                    "example": "openai-main/tts-1"
                   },
                   "input": {
                     "type": "string",
@@ -5945,7 +5945,7 @@
                 ]
               },
               "example": {
-                "model": "openai/tts-1",
+                "model": "openai-main/tts-1",
                 "input": "Hello there.",
                 "voice": "alloy"
               }
@@ -9878,7 +9878,7 @@
       {
         "example": "POST /v1/images/edits, /v1/audio/speech, /v1/audio/transcriptions, /v1/audio/translations request examples and 400/413 refusals",
         "shapeFrom": "Request examples from the source spec on main; refusal messages transcribed from services/control-plane/src/inference/requestBody.ts (uploadRefusalFor, PAYLOAD_TOO_LARGE_SENTENCE).",
-        "note": "Model ids are the source spec's examples and are illustrative; GET /v1/models lists what a key can call. Needs a live production transcript per route."
+        "note": "Model ids are illustrative. The speech id names openai-main/tts-1, the site's OpenAI account slug with the gateway's default speech model (services/gateway/src/providers/openai/createSpeech.ts); the other three keep the source spec's ids. GET /v1/models lists what a key can call. Needs a live production transcript per route."
       }
     ]
   }

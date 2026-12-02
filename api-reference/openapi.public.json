@@ -6220,7 +6220,7 @@
                   "model": {
                     "type": "string",
                     "description": "The exact provider-qualified ID from GET /v1/models, for a model whose endpoint_families include audio_speech.",
-                    "example": "openai/tts-1"
+                    "example": "openai-main/tts-1"
                   },
                   "input": {
                     "type": "string",
@@ -6245,7 +6245,7 @@
                 ]
               },
               "example": {
-                "model": "openai/tts-1",
+                "model": "openai-main/tts-1",
                 "input": "Hello there.",
                 "voice": "alloy"
               }
