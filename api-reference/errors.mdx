@@ -6,8 +6,12 @@ gates: [2.9, 9.6, 9.26, 13.9, 15.8, 21.48, 22.4, 36.17]
 type: reference
 ---
 
+<SdkBaseUrlNote />
+
 import ErrorEnvelope from '/snippets/error-envelope.mdx';
 import RequestIdNote from '/snippets/request-id-note.mdx';
+
+import SdkBaseUrlNote from '/snippets/sdk-base-url-note.mdx';
 
 Every response on this API with a status of 400 or above carries the same body:
 one top-level `error` object, in the shape an OpenAI-compatible client already
