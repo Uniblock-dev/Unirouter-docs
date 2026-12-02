@@ -267,6 +267,8 @@ except APIStatusError as error:
         pass  # Read Retry-After from error.response.headers and back off.
     elif code == "paused_by_owner":
         pass  # Do not retry on a timer. The pause has to be lifted.
+    elif code == "endpoint_not_supported":
+        pass  # Usually a base URL missing /v1.
     else:
         raise
 ```
@@ -292,6 +294,8 @@ try {
       break; // Read Retry-After from error.headers and back off.
     case 'paused_by_owner':
       break; // Do not retry on a timer. The pause has to be lifted.
+    case 'endpoint_not_supported':
+      break; // Usually a base URL missing /v1.
     default:
       throw error;
   }
