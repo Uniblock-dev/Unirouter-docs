@@ -64,7 +64,7 @@ The rates used for each charge are saved with it, so you can always see how it w
 Available = settled − held
 ```
 
-Your systems can read the same three figures from [`GET /v1/balance`](/api-reference/usage/retrieve-the-workspace-balance), where they're called `available_balance`, `settled_balance` and `outstanding_reservations`.
+Your systems can read the same three figures from `GET /v1/balance`, where they're called `available_balance`, `settled_balance` and `outstanding_reservations`.
 
 When a request comes in, we hold enough credit to cover the most it could cost. When it finishes, we release the hold and charge you for what it actually used.
 
