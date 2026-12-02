@@ -30,6 +30,28 @@ returns.
 
 Listing videos is not part of the shape and will stay a 404.
 
+## Speech voices
+
+Speech voices belong to the model, not to this API. `voice` is sent to the
+model's provider unchanged, so its valid values are that model's own voices,
+and this site keeps no list of its own. `GET /v1/models` lists the models a
+key can call; the [Create speech](/api-reference/audio/create-speech)
+reference carries the voice rule for each model family, including the closed
+list of Google voice names.
+
+The short version: on an OpenAI speech model, `alloy` is a valid voice, and
+it is the voice used when the request names none. On a DeepInfra model the
+voices are that model's own, such as Kokoro's `af_heart`; on a `VoiceDesign`
+model the voice is built from any text sent, and a request naming none or an
+empty one is refused with 400 and code `missing_voice`. On Google's `Chirp3 HD`
+speech model `voice` takes a full voice name such as `en-US-Chirp3-HD-Aoede`;
+on a `Gemini TTS` model it takes the bare name. On a `VoiceDesign`, `Chirp3 HD`
+or `Gemini TTS` model, a name outside the model's voices is refused with
+`param` set to `voice`; a value passed through to the provider that the
+provider rejects is relayed as the provider's own error. For the full voice
+list of any other model, use that model's provider documentation. Send `voice`
+on every call: some models refuse without one.
+
 ## How these requests are billed
 
 Billing works the same way for a request that is not measured in tokens.

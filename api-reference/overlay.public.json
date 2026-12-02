@@ -38,7 +38,7 @@
     "videoModels": "services/gateway/src/providers/byteplus/videos.ts (seedanceLimits), services/gateway/src/providers/fal-ai/videos.ts (FAL_VIDEO_MODELS), services/gateway/src/providers/minimax/videos.ts, services/gateway/src/providers/dashscope/media.ts, services/gateway/src/providers/google-vertex-ai/videos.ts, services/gateway/src/providers/luma/videos.ts (LUMA_VIDEO_SECONDS), services/gateway/src/providers/runway/videos.ts (RUNWAY_MODELS)",
     "vertexGemini": "Source main 90f20d3381: services/gateway/src/providers/google/chatComplete.ts, services/gateway/src/providers/google/imageGenerate.ts, services/control-plane/src/inference/doorRules.ts, services/control-plane/src/models/catalogResponses.ts, services/control-plane/src/usage/keyReadback.ts",
     "spendReads": "Source main c032a11caa: services/control-plane/src/usage/publicUsage.ts, services/control-plane/src/usage/totals.ts (parseRange), services/control-plane/src/keys/usageReadLimit.ts, services/control-plane/src/middleware/customerAuth.ts (the spend-read branch), services/control-plane/src/public/routes.ts, services/control-plane/wrangler.toml (USAGE_BALANCE_API_ENABLED true under env.production.vars)",
-    "imageAudioDoors": "services/control-plane/src/public/routes.ts (fiveDoorsEnabled), services/control-plane/src/inference/paths.ts (endpoint families), services/control-plane/src/inference/requestBody.ts (MAX_MULTIPART_BODY_BYTES, uploadRefusalFor), services/control-plane/src/money/flows/admission/unitHold.ts (audio duration hold)"
+    "imageAudioDoors": "services/control-plane/src/public/routes.ts (fiveDoorsEnabled), services/control-plane/src/inference/paths.ts (endpoint families), services/control-plane/src/inference/requestBody.ts (MAX_MULTIPART_BODY_BYTES, uploadRefusalFor), services/control-plane/src/money/flows/admission/unitHold.ts (audio duration hold; speechHold reads input, never voice), services/gateway/src/handlers/createSpeechHandler.ts (voice passthrough), services/gateway/src/providers/openai/createSpeech.ts (alloy default), services/gateway/src/providers/deepinfra/createSpeech.ts (model voices, missing_voice), services/gateway/src/providers/google/audio.ts (Chirp3 and Gemini voice names), services/gateway/src/services/transformToProviderRequest.ts (default fill)"
   },
   "info": {
     "title": "Hopscotch",
@@ -5929,7 +5929,7 @@
                   },
                   "voice": {
                     "type": "string",
-                    "description": "Model-specific voice.",
+                    "description": "The voice to speak with. It is sent to the model's provider unchanged, so valid values are the voices of the model named in `model`: this API keeps no list of its own. On an OpenAI speech model, `alloy` is a valid voice, and it is the voice used when the request names none. On a DeepInfra model the voices are that model's own, such as Kokoro's `af_heart`; on a VoiceDesign model the voice is built from any text sent, and a request naming none or an empty one is refused with 400 and code `missing_voice`. On Google's Chirp3 HD speech model `voice` takes a full voice name of the form `<language>-Chirp3-HD-<Name>`, for example `en-US-Chirp3-HD-Aoede`; on a Gemini TTS model it takes the bare `<Name>`. In both cases `<Name>` is one of Achernar, Achird, Algenib, Algieba, Alnilam, Aoede, Autonoe, Callirrhoe, Charon, Despina, Enceladus, Erinome, Fenrir, Gacrux, Iapetus, Kore, Laomedeia, Leda, Orus, Pulcherrima, Puck, Rasalgethi, Sadachbia, Sadaltager, Schedar, Sulafat, Umbriel, Vindemiatrix, Zephyr, Zubenelgenubi. On a VoiceDesign, Chirp3 HD or Gemini TTS model, a name outside the model's voices is refused with `param` set to `voice`; a value passed through to the provider that the provider rejects is relayed as the provider's own error. For the full voice list of any other model, use that model's provider documentation. Send `voice` on every call: some models refuse without one.",
                     "example": "alloy"
                   },
                   "response_format": {
@@ -6005,6 +6005,18 @@
                         "type": "invalid_request_error",
                         "param": null,
                         "code": "provider_key_refused",
+                        "request_id": "REQUEST_ID"
+                      }
+                    }
+                  },
+                  "missing_voice": {
+                    "summary": "A VoiceDesign model with no voice",
+                    "value": {
+                      "error": {
+                        "message": "Speech model \"deepinfra/Qwen3-TTS-VoiceDesign\" requires \"voice\": its VoiceDesign voices are designed from that parameter, and DeepInfra refuses the request without one.",
+                        "type": "invalid_request_error",
+                        "param": "voice",
+                        "code": "missing_voice",
                         "request_id": "REQUEST_ID"
                       }
                     }
@@ -9877,7 +9889,7 @@
       },
       {
         "example": "POST /v1/images/edits, /v1/audio/speech, /v1/audio/transcriptions, /v1/audio/translations request examples and 400/413 refusals",
-        "shapeFrom": "Request examples from the source spec on main; refusal messages transcribed from services/control-plane/src/inference/requestBody.ts (uploadRefusalFor, PAYLOAD_TOO_LARGE_SENTENCE).",
+        "shapeFrom": "Request examples from the source spec on main; refusal messages transcribed from services/control-plane/src/inference/requestBody.ts (uploadRefusalFor, PAYLOAD_TOO_LARGE_SENTENCE); the speech missing_voice refusal transcribed from services/gateway/src/providers/deepinfra/createSpeech.ts (DeepInfraMissingVoiceError) with a model id from services/gateway/src/tests/providers/deepinfra.test.ts.",
         "note": "Model ids are the source spec's examples and are illustrative; GET /v1/models lists what a key can call. Needs a live production transcript per route."
       }
     ]
