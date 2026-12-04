@@ -83,7 +83,7 @@
     "POST /v1/audio/translations": "07ca705222731145",
     "POST /v1/chat/completions": "54b2b4ed0848a630",
     "POST /v1/completions": "070b6b322b42e62d",
-    "POST /v1/decisions": "c1a71dc6245f04ad",
+    "POST /v1/decisions": "b66e182e429c505f",
     "POST /v1/embeddings": "d62fecea2e046720",
     "POST /v1/images/edits": "22de4b216268a3e7",
     "POST /v1/images/generations": "9c5de43728dc0436",
