@@ -25,6 +25,12 @@ a second spelling that resolves identically, so either works in the same field. 
 everything after that is the ordinary route path: the same order, the same failover, and the same
 charge for the step that answered.
 
+Both kinds of value pick a route by reading the whole conversation, and a conversation is read in full
+only up to 8388608 bytes. On `POST /v1/chat/completions` and `POST /v1/messages`, which accept bodies
+up to 33554432 bytes, a larger body that sends `hopscotch/auto`, `unirouter/auto` or a `profile/` id is
+refused with `413` and a `null` code before any model is called, and nothing is charged. Name a
+`provider/model` id directly for a conversation that size.
+
 A workspace that has never chosen a default route still gets an answer from `hopscotch/auto`, from a
 list published for your **cost tier**. There are three tiers, `low`, `balanced` and `high`, and a
 workspace that has never chosen is on `balanced`. The tier is a shortlist and not a ceiling: `low` is
