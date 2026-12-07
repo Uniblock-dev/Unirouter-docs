@@ -86,6 +86,32 @@ Read text from each `choices[].delta.content`, retain the final usage frame, and
 through `data: [DONE]`. A stream can report an error after its HTTP headers have arrived.
 See [Streaming](/features/streaming) for the event format and error handling.
 
+### Send a document
+
+Attach a PDF or other document as a `file` content part. Send its bytes as `file_data`, a base64 data
+URL, or link it as an `http` or `https` `file_url`:
+
+```json
+{"type": "file", "file": {"filename": "report.pdf", "file_data": "data:application/pdf;base64,JVBERi0..."}}
+```
+
+Gemini needs the document's type. It is read from the data URL, then from `file.mime_type`, then
+from the filename's or link's extension. A part Gemini cannot take is refused with a `400` before any
+provider call, with `param` `messages` and one of these codes:
+
+| `code` | What to change |
+| :-- | :-- |
+| `file_mime_type_unknown` | Set `file.mime_type`, or use a data URL or a filename that names the type. |
+| `invalid_file_data` | Send `file_data` as a base64 data URL or bare base64, with bytes in it. |
+| `invalid_file_url` | Use an `http` or `https` link. |
+| `file_id_unsupported` | Uploaded file ids are not read. Send `file_data` or `file_url` instead. |
+| `file_audio_unsupported` | Send audio as an `input_audio` part. |
+| `file_content_missing` | Give the part `file_data` or `file_url`. |
+
+The credit held for a request carrying a document covers the model's context window, and the charge
+settles on the tokens Gemini reports. On the platform's own keys, a link that is not `http`, `https`
+or `data` is refused; see [Request parameters](/api-reference/parameters).
+
 ### Generate an image in chat
 
 Choose a model whose catalog entry supports image output. This request uses Gemini 3.1 Flash Image:

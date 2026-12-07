@@ -104,6 +104,9 @@ code execution, no sandbox. Every tool in your `tools` array is executed by your
 own code, and the only thing on our side is the request that carries it. If a
 provider offers a tool that runs on the provider's own side, that is between your
 body and that provider.
+On the platform's own keys most such tools are refused; Google Search on a
+Gemini model is the one we serve and charge for. See
+[Request parameters](/api-reference/parameters#the-fields-refused-on-the-platforms-own-provider-keys).
 
 **We do not repair tool arguments.** A model that emits arguments which do not
 match your schema emits them to you unchanged. Nothing here validates the
