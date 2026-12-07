@@ -1,0 +1,24 @@
+---
+title: "Travel Itinerary Planner"
+description: "Plan a day-by-day trip from your dates, budget and interests, then edit it until it fits."
+status: "write-now"
+---
+
+An AI travel planner. Enter your destination, dates, budget and interests, and it builds a day-by-day itinerary with timed activities, cost ranges and practical notes that you can edit, refine and export.
+
+## Overview
+
+The app plans your trip day by day. Enter your destination, dates, budget and interests, and it builds a plan with timed activities, meals and cost ranges checked against your budget. You can edit any part of it, regenerate a single day and export the finished plan.
+
+## How Hopscotch Helped
+
+The app connects to its AI models through Hopscotch, using the standard OpenAI SDK pointed at the Hopscotch API.
+
+- **Users pick the model.** The model picker lists the models in Hopscotch's catalog, so no model names are written into the app's code. Models that are being retired show their shutdown date.
+- **Errors are easy to understand and trace.** Hopscotch errors all use the same format, so the app turns them into plain messages like "balance too low" or "model unavailable, try another." Every result and error also shows its request ID and token usage.
+
+## Results
+
+![Travel Itinerary Planner, first screen](/images/travel-itinerary-planner-1.png "Travel Itinerary Planner 1")
+
+![Travel Itinerary Planner, second screen](/images/travel-itinerary-planner-2.png "Travel Itinerary Planner 2")
