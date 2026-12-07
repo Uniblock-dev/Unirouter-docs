@@ -1,7 +1,5 @@
 Every error on the API, at every status, is one JSON object with a single top-level `error` key. An OpenAI client parses it with the error handling it already has.
 
-This includes a request to a path the API does not serve, such as `/models` sent without the `/v1` prefix.
-
 ```json Error envelope
 {
   "error": {
