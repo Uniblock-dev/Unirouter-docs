@@ -21,10 +21,7 @@ is putting a provider in front of every model id. See
 </Accordion>
 
 <Accordion title="Why was my model id refused?">
-A bare id such as `gpt-4o-mini` is not a Hopscotch model id. Ids name the provider
-that serves them, so it is `openai/gpt-4o-mini`. A bare id is refused with `400`
-and the code `model_id_not_pinned` rather than being routed to whichever provider
-we happen to carry it under. See [Models](/features/models).
+A bare id such as `gpt-4o-mini` is not a Hopscotch model id. Ids name the provider that serves them, so it is `openai-main/gpt-4o-mini`. A bare id is refused with `400` and the code `model_id_not_pinned` rather than being routed to whichever provider we happen to carry it under. See [Models](/features/models).
 </Accordion>
 
 <Accordion title="Which models can I call?">
@@ -34,10 +31,18 @@ time the catalog changed.
 </Accordion>
 
 <Accordion title="Which endpoints are documented?">
-`POST /v1/chat/completions`, `GET /v1/models` and `GET /v1/models/{id}`. Those
-are the operations this site documents and the API reference publishes. A path
-this site does not document is one we make no promise about, in either
-direction. See [OpenAI compatibility](/get-started/migrate-from-openai).
+These are the endpoints we document:
+
+- `POST /v1/chat/completions`: streaming and non-streaming.
+- `POST /v1/responses`: streaming and non-streaming.
+- `POST /v1/completions`: streaming and non-streaming.
+- `POST /v1/messages`: takes requests in the Anthropic Messages format.
+- `GET /v1/models` and `GET /v1/models/{id}`: list models and look one up.
+- `GET /v1/usage/{id}`: check the tokens, charge and outcome of one of your requests.
+- `POST /v1/images/generations`: generate an image with a model that publishes `image_generations`.
+- `POST /v1/videos`: start a video job.
+- `GET /v1/videos/{id}` and `DELETE /v1/videos/{id}`: check a job's status or cancel it.
+- `GET /v1/videos/{id}/content`: stream the finished video.
 </Accordion>
 
 <Accordion title="Do the official OpenAI SDKs work?">
@@ -142,8 +147,9 @@ Image generation is open: `POST /v1/images/generations` takes the same key and
 draws on the same balance as chat. See [Gemini on Vertex](/features/vertex-gemini).
 Video generation is open too: see [Videos](/features/videos). The image edit,
 speech, transcription and translation endpoints are served and charged in
-production as well, on the same key and balance. Their full reference
-documentation is still coming; [Credits and billing](/manage/credits-and-billing)
+production as well, on the same key and balance, and each has a reference page:
+[image edit](/api-reference/images/edit-an-image), [speech](/api-reference/audio/create-speech), [transcription](/api-reference/audio/create-a-transcription) and
+[translation](/api-reference/audio/create-a-translation). [Credits and billing](/manage/credits-and-billing)
 says how a hold becomes a charge.
 </Accordion>
 
@@ -192,6 +198,12 @@ Hopscotch charges. See
 Yes, for a provider we already serve. Your key then answers every request to that
 provider and the provider bills you directly. It does not add models to your
 catalog. See [Bring your own key](/features/bring-your-own-key).
+</Accordion>
+
+<Accordion title="How do I check my balance?">
+  Open the Balance tab in the dashboard. It shows what you can spend now, what's settled, and what's held for requests that are still running. Any member of the workspace can see it.
+
+  To check it from code, call `GET /v1/balance` with your workspace API key. It returns `available_balance`, `settled_balance` and `outstanding_reservations` as decimal strings, so parse them as decimals. New requests are admitted against `available_balance`.
 </Accordion>
 
 </AccordionGroup>
