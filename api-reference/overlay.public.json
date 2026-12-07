@@ -38,7 +38,7 @@
     "videoModels": "services/gateway/src/providers/byteplus/videos.ts (seedanceLimits), services/gateway/src/providers/fal-ai/videos.ts (FAL_VIDEO_MODELS), services/gateway/src/providers/minimax/videos.ts, services/gateway/src/providers/dashscope/media.ts, services/gateway/src/providers/google-vertex-ai/videos.ts, services/gateway/src/providers/luma/videos.ts (LUMA_VIDEO_SECONDS), services/gateway/src/providers/runway/videos.ts (RUNWAY_MODELS)",
     "vertexGemini": "Source main 90f20d3381: services/gateway/src/providers/google/chatComplete.ts, services/gateway/src/providers/google/imageGenerate.ts, services/control-plane/src/inference/doorRules.ts, services/control-plane/src/models/catalogResponses.ts, services/control-plane/src/usage/keyReadback.ts",
     "spendReads": "Source main c032a11caa: services/control-plane/src/usage/publicUsage.ts, services/control-plane/src/usage/totals.ts (parseRange), services/control-plane/src/keys/usageReadLimit.ts, services/control-plane/src/middleware/customerAuth.ts (the spend-read branch), services/control-plane/src/public/routes.ts, services/control-plane/wrangler.toml (USAGE_BALANCE_API_ENABLED true under env.production.vars)",
-    "imageAudioDoors": "services/control-plane/src/public/routes.ts (fiveDoorsEnabled), services/control-plane/src/inference/paths.ts (endpoint families), services/control-plane/src/inference/requestBody.ts (MAX_MULTIPART_BODY_BYTES, uploadRefusalFor), services/control-plane/src/money/flows/admission/unitHold.ts (audio duration hold)"
+    "imageAudioDoors": "services/control-plane/src/public/routes.ts (fiveDoorsEnabled), services/control-plane/src/inference/paths.ts (endpoint families), services/control-plane/src/inference/requestBody.ts (MAX_MULTIPART_BODY_BYTES, uploadRefusalFor), services/control-plane/src/money/flows/admission/unitHold.ts (audio duration hold; speechHold reads input, never voice), services/gateway/src/handlers/createSpeechHandler.ts (voice passthrough), services/gateway/src/providers/openai/createSpeech.ts (alloy default), services/gateway/src/providers/deepinfra/createSpeech.ts (model voices, missing_voice), services/gateway/src/providers/google/audio.ts (Chirp3 and Gemini voice names), services/gateway/src/services/transformToProviderRequest.ts (default fill)"
   },
   "info": {
     "title": "Hopscotch",
@@ -872,7 +872,7 @@
       },
       "VideoCreateRequest": {
         "type": "object",
-        "description": "Create a video job. The body may be JSON or multipart/form-data; an input_reference image rides in the form.",
+        "description": "Create a video job. The body may be JSON or multipart/form-data; an uploaded image rides in the form.",
         "required": [
           "model",
           "size"
@@ -900,8 +900,18 @@
           },
           "input_reference": {
             "type": "string",
-            "format": "binary",
-            "description": "A reference image, sent as a multipart file part under this name. A model that renders from an image only requires it, and with an accepted image reference `prompt` is optional. A model that renders from text only refuses it. Each model accepts only the image forms and sizes it publishes."
+            "description": "A reference image that becomes the first frame. As an upload it is a multipart file part under this name: a model that renders from an image only requires it, a model that renders from text only refuses it, and each model accepts only the image forms and sizes it publishes. With an accepted image reference `prompt` is optional. Or, on a BytePlus Seedance model only, a string: an `asset://` id of letters, digits, underscore or hyphen, or an HTTPS URL on a regional BytePlus or Volces TOS host, written exactly as it parses (no whitespace, backslash, userinfo, or upper-case scheme or host). A string is passed to the provider unchanged and never fetched; any other string, or a string on another model, is refused 400 with code `invalid_value` naming the field. Where a content policy is enforced, a string cannot be classified and the create is refused 400 with code `content_reference_unclassifiable`; upload the image instead.",
+            "example": "https://example.tos-ap-southeast-1.bytepluses.com/first.png"
+          },
+          "last_frame": {
+            "type": "string",
+            "description": "The last frame, as an image upload or a string under the same rules as `input_reference`. It needs `input_reference` or `continue_from` beside it, and only Seedance 2.5, 2.0 (fast and mini too), 1.5 Pro and 1.0 Pro take it; 1.0 Pro Fast and every other model refuse it 400 with code `invalid_value`.",
+            "example": "https://example.tos-ap-southeast-1.bytepluses.com/last.png"
+          },
+          "continue_from": {
+            "type": "string",
+            "description": "The id of a completed video this account made on Seedance 2.5 or 2.0 (fast and mini too); that video's last frame becomes this video's first frame, so the new clip continues the old one. Only Seedance 2.5 and 2.0 take it, and only a video created on one of them keeps a last frame; a video made before this feature opened keeps none. The provider keeps the frame for 24 hours, so continue within a day. Refused 400 beside `input_reference`, for a video still rendering, and on any other model; another account's video and an id that never existed both answer 400 `video_not_found`. It can pair with `last_frame`. Where a content policy is enforced, the frame cannot be classified and the create is refused 400 with code `content_reference_unclassifiable`.",
+            "example": "bp_eyJuIjoiY2d0LTIwMjYxMTI2MDQwMTI3LTB3cnFvIiwibSI6ImRyZWFtaW5hLXNlZWRhbmNlLTItMC1taW5pLTI2MDYxNSIsInMiOjQsInoiOiI4NTR4NDgwIn0"
           }
         }
       },
@@ -1858,7 +1868,7 @@
             }
           },
           "413": {
-            "description": "The request body is larger than the 33554432 byte maximum this endpoint accepts for a conversation, so it was refused at the door. A body that declares a length above the ceiling is refused without being read; otherwise the bytes are counted as they arrive, even when Content-Length is missing or understated, and reading stops at the ceiling. No credit was held, no model was called and nothing was charged. The model's own context and token limits still apply, and every other endpoint keeps its 8388608 byte maximum.",
+            "description": "The request body is larger than the 33554432 byte maximum this endpoint accepts for a conversation, so it was refused at the door. A body that declares a length above the ceiling is refused without being read; otherwise the bytes are counted as they arrive, even when Content-Length is missing or understated, and reading stops at the ceiling. No credit was held, no model was called and nothing was charged. The model's own context and token limits still apply, and every other endpoint keeps its 8388608 byte maximum. A body over 8388608 bytes that names unirouter/auto, hopscotch/auto or a profile/ id is also refused 413, with a null code, because those ids pick a route by reading the whole conversation, which is read in full only up to 8388608 bytes; nothing was sent to a model and nothing was charged. Name a provider/model id directly.",
             "headers": {
               "x-hopscotch-request-id": {
                 "$ref": "#/responseHeaders/RequestId"
@@ -5458,7 +5468,7 @@
             }
           },
           "413": {
-            "description": "The request body is larger than the 33554432 byte maximum this endpoint accepts for a conversation, so it was refused at the door. A body that declares a length above the ceiling is refused without being read; otherwise the bytes are counted as they arrive, even when Content-Length is missing or understated, and reading stops at the ceiling. No credit was held, no model was called and nothing was charged. The model's own context and token limits still apply, and every other endpoint keeps its 8388608 byte maximum.",
+            "description": "The request body is larger than the 33554432 byte maximum this endpoint accepts for a conversation, so it was refused at the door. A body that declares a length above the ceiling is refused without being read; otherwise the bytes are counted as they arrive, even when Content-Length is missing or understated, and reading stops at the ceiling. No credit was held, no model was called and nothing was charged. The model's own context and token limits still apply, and every other endpoint keeps its 8388608 byte maximum. A body over 8388608 bytes that names unirouter/auto, hopscotch/auto or a profile/ id is also refused 413, with a null code, because those ids pick a route by reading the whole conversation, which is read in full only up to 8388608 bytes; nothing was sent to a model and nothing was charged. Name a provider/model id directly.",
             "headers": {
               "x-hopscotch-request-id": {
                 "$ref": "#/responseHeaders/RequestId"
@@ -5657,10 +5667,15 @@
         ]
       }
     },
+    "/v1/decisions": {
+      "classification": "blocked",
+      "gate": "no-story",
+      "reason": "POST /v1/decisions (ordered predicate, choice and score questions over text, answered by TypeSafe Jev, EachLabs Jev or OpenAI GPT-6 Luna) reached origin/main in the 2026-12-03 am sync range (8d7c36f2ab, #9754) under customerApiKey. Since the 2026-12-04 pm sync it is customer-reachable in production: #9810 lets usage store the decisions family (STORABLE_FAMILIES in services/control-plane/src/usage/vocabulary.ts is every family), and #9823 sets DECISIONS_DOOR_ENABLED to \"true\" in [env.production.vars] of services/control-plane/wrangler.toml with the feature-flags.json entry at ga. No story in the ticket tree covers it, so there is no plan status to gate on, the same position as the native Gemini doors (internal SF-965). Publishing it needs a tracked story or the owner's word, and its request, answer and refusal shapes transcribed from the handler; the source spec's operation description still says the route answers 404 while usage cannot store the family, which no longer happens, and carries a double-encoded apostrophe, and neither may be copied. Recorded in the internal site's unresolved-findings.md as SF-966, SF-968 and SF-969 (needs-owner). Until then it is not published."
+    },
     "/v1/systemone": {
       "classification": "blocked",
       "gate": "2.31",
-      "reason": "POST /v1/systemone (TypeSafe's Jev, typed judgments about a state) reached the source tree on 2026-09-24 (90ec76a67, #1274) as the sixth served inference path, under decision 0052 and the correct-course proposal of 2026-09-21. Its story, 2.31, is `in-progress` in sprint-status.yaml: the row was filed while three build lanes worked against the spec, and nothing has been accepted. So this is blocked on an unaccepted story, as /v1/messages is on 2.30, and publishing it is a decision rather than a reclassification: it needs its request and response schemas transcribed from the handler, its refusals (including model_id_not_pinned for TypeSafe's own bare model id) transcribed with them, and a page in the navigation. Recorded in the internal site's unresolved-findings.md as SF-258. Not a sync pass's call."
+      "reason": "POST /v1/systemone (TypeSafe's Jev, typed judgments about a state) reached the source tree on 2026-09-24 (90ec76a67, #1274) as the sixth served inference path, under decision 0052 and the correct-course proposal of 2026-09-21. Its story, 2.31, is `in-progress` in sprint-status.yaml: the row was filed while three build lanes worked against the spec, and nothing has been accepted. So this is blocked on an unaccepted story, as /v1/messages is on 2.30, and publishing it is a decision rather than a reclassification: it needs its request and response schemas transcribed from the handler, its refusals (including model_id_not_pinned for TypeSafe's own bare model id) transcribed with them, and a page in the navigation. Recorded in the internal site's unresolved-findings.md as SF-258. Not a sync pass's call. The 2026-12-03 am sync range (#9754) widened the source operation with native TypeSafe image assets and box questions on a direct Jev 1.14.0 offer, opted into with the TypeSafe-Danger-Zone-Images header, under an 8388608-byte body; the classification is unchanged."
     },
     "/v1/organization/usage": {
       "classification": "blocked",
@@ -5920,7 +5935,7 @@
                   "model": {
                     "type": "string",
                     "description": "The exact provider-qualified ID from GET /v1/models, for a model whose endpoint_families include audio_speech.",
-                    "example": "openai-main/tts-1"
+                    "example": "openai-main/gpt-4o-mini-tts"
                   },
                   "input": {
                     "type": "string",
@@ -5929,7 +5944,7 @@
                   },
                   "voice": {
                     "type": "string",
-                    "description": "Model-specific voice.",
+                    "description": "The voice to speak with. It is sent to the model's provider unchanged, so valid values are the voices of the model named in `model`: this API keeps no list of its own. On an OpenAI speech model, `alloy` is a valid voice, and it is the voice used when the request names none. On a DeepInfra model the voices are that model's own, such as Kokoro's `af_heart`; on a VoiceDesign model the voice is built from any text sent, and a request naming none or an empty one is refused with 400 and code `missing_voice`. On Google's Chirp3 HD speech model `voice` takes a full voice name of the form `<language>-Chirp3-HD-<Name>`, for example `en-US-Chirp3-HD-Aoede`; on a Gemini TTS model it takes the bare `<Name>`. In both cases `<Name>` is one of Achernar, Achird, Algenib, Algieba, Alnilam, Aoede, Autonoe, Callirrhoe, Charon, Despina, Enceladus, Erinome, Fenrir, Gacrux, Iapetus, Kore, Laomedeia, Leda, Orus, Pulcherrima, Puck, Rasalgethi, Sadachbia, Sadaltager, Schedar, Sulafat, Umbriel, Vindemiatrix, Zephyr, Zubenelgenubi. On a VoiceDesign, Chirp3 HD or Gemini TTS model, a name outside the model's voices is refused with `param` set to `voice`; a value passed through to the provider that the provider rejects is relayed as the provider's own error. For the full voice list of any other model, use that model's provider documentation. Send `voice` on every call: some models refuse without one.",
                     "example": "alloy"
                   },
                   "response_format": {
@@ -5945,7 +5960,7 @@
                 ]
               },
               "example": {
-                "model": "openai-main/tts-1",
+                "model": "openai-main/gpt-4o-mini-tts",
                 "input": "Hello there.",
                 "voice": "alloy"
               }
@@ -6005,6 +6020,18 @@
                         "type": "invalid_request_error",
                         "param": null,
                         "code": "provider_key_refused",
+                        "request_id": "REQUEST_ID"
+                      }
+                    }
+                  },
+                  "missing_voice": {
+                    "summary": "A VoiceDesign model with no voice",
+                    "value": {
+                      "error": {
+                        "message": "Speech model \"deepinfra/Qwen3-TTS-VoiceDesign\" requires \"voice\": its VoiceDesign voices are designed from that parameter, and DeepInfra refuses the request without one.",
+                        "type": "invalid_request_error",
+                        "param": "voice",
+                        "code": "missing_voice",
                         "request_id": "REQUEST_ID"
                       }
                     }
@@ -8378,7 +8405,7 @@
       "post": {
         "operationId": "createVideo",
         "summary": "Create a video",
-        "description": "Create a video job, in OpenAI's Sora shape (`client.videos.create`), and answer the provider's job object. A hold of `seconds` (4 when absent) times the model's per-second rate for the requested `size` is taken before anything is sent to the provider, and stays open until the job ends: a completed job is charged the seconds the provider reports, never above the hold; a failed or provider-confirmed cancelled job is charged nothing; a job not finished three hours after create is charged its full hold. One usage row is written per job, when it settles. The hold is zero on a workspace-owned credential. A model whose rates are duration tiers holds the requested seconds at the tier equal to them, and at the dearest tier when the seconds name none, so a hold never undercharges. A completed job reporting zero seconds releases the hold and records served usage at zero charge; absent or unreadable seconds charge the full hold. Video usage is timestamped when the job settles, so its usage period follows the settled charge. The body may be JSON or multipart/form-data (an `input_reference` image rides in the form) and is capped at 8 MiB; a larger body is refused 413 before any hold. The job belongs to the account that created it: the follow-up paths answer only that account. Listing (`GET /v1/videos`) and remix are not served. Each model accepts only the durations and sizes it publishes: a create naming anything else is refused 400 before anything is held. `GET /v1/models` lists the exact strings this key can call.",
+        "description": "Create a video job, in OpenAI's Sora shape (`client.videos.create`), and answer the provider's job object. A hold of `seconds` (4 when absent) times the model's per-second rate for the requested `size` is taken before anything is sent to the provider, and stays open until the job ends: a completed job is charged the seconds the provider reports, never above the hold; a failed or provider-confirmed cancelled job is charged nothing; a job not finished three hours after create is charged its full hold. One usage row is written per job, when it settles. The hold is zero on a workspace-owned credential. A model whose rates are duration tiers holds the requested seconds at the tier equal to them, and at the dearest tier when the seconds name none, so a hold never undercharges. A completed job reporting zero seconds releases the hold and records served usage at zero charge; absent or unreadable seconds charge the full hold. Video usage is timestamped when the job settles, so its usage period follows the settled charge. The body may be JSON or multipart/form-data (an `input_reference` image rides in the form) and is capped at 8 MiB; a larger body is refused 413 before any hold. The job belongs to the account that created it: the follow-up paths answer only that account. On a Seedance model, `input_reference` and `last_frame` also take a provider-hosted string, and `continue_from` on Seedance 2.5 or 2.0 starts a clip from an earlier video's last frame. Listing (`GET /v1/videos`) and remix are not served. Each model accepts only the durations and sizes it publishes: a create naming anything else is refused 400 before anything is held. `GET /v1/models` lists the exact strings this key can call.",
         "tags": [
           "Videos"
         ],
@@ -8414,7 +8441,15 @@
                     "description": "The resolution, such as `\"1280x720\"`. Required: a create that names none is refused before anything is held. It must have a per-second rate on the model; one without is refused before anything is held. A create naming a size the model does not publish is refused 400 before anything is held."
                   },
                   "input_reference": {
-                    "description": "A reference image, sent as a multipart file part under this name. A model that renders from an image only requires it, and with an accepted image reference `prompt` is optional. A model that renders from text only refuses it. Each model accepts only the image forms and sizes it publishes."
+                    "description": "A reference image that becomes the first frame. As an upload it is a multipart file part under this name: a model that renders from an image only requires it, a model that renders from text only refuses it, and each model accepts only the image forms and sizes it publishes. With an accepted image reference `prompt` is optional. Or, on a BytePlus Seedance model only, a string: an `asset://` id of letters, digits, underscore or hyphen, or an HTTPS URL on a regional BytePlus or Volces TOS host, written exactly as it parses (no whitespace, backslash, userinfo, or upper-case scheme or host). A string is passed to the provider unchanged and never fetched; any other string, or a string on another model, is refused 400 with code `invalid_value` naming the field. Where a content policy is enforced, a string cannot be classified and the create is refused 400 with code `content_reference_unclassifiable`; upload the image instead.",
+                    "example": "https://example.tos-ap-southeast-1.bytepluses.com/first.png"
+                  },
+                  "last_frame": {
+                    "description": "The last frame, as an image upload or a string under the same rules as `input_reference`. It needs `input_reference` or `continue_from` beside it, and only Seedance 2.5, 2.0 (fast and mini too), 1.5 Pro and 1.0 Pro take it; 1.0 Pro Fast and every other model refuse it 400 with code `invalid_value`.",
+                    "example": "https://example.tos-ap-southeast-1.bytepluses.com/last.png"
+                  },
+                  "continue_from": {
+                    "description": "The id of a completed video this account made on Seedance 2.5 or 2.0 (fast and mini too); that video's last frame becomes this video's first frame, so the new clip continues the old one. Only Seedance 2.5 and 2.0 take it, and only a video created on one of them keeps a last frame; a video made before this feature opened keeps none. The provider keeps the frame for 24 hours, so continue within a day. Refused 400 beside `input_reference`, for a video still rendering, and on any other model; another account's video and an id that never existed both answer 400 `video_not_found`. It can pair with `last_frame`. Where a content policy is enforced, the frame cannot be classified and the create is refused 400 with code `content_reference_unclassifiable`."
                   }
                 }
               },
@@ -8442,7 +8477,15 @@
                     "description": "The resolution, such as `\"1280x720\"`. Required: a create that names none is refused before anything is held. It must have a per-second rate on the model; one without is refused before anything is held. A create naming a size the model does not publish is refused 400 before anything is held."
                   },
                   "input_reference": {
-                    "description": "A reference image, sent as a multipart file part under this name. A model that renders from an image only requires it, and with an accepted image reference `prompt` is optional. A model that renders from text only refuses it. Each model accepts only the image forms and sizes it publishes."
+                    "description": "A reference image that becomes the first frame. As an upload it is a multipart file part under this name: a model that renders from an image only requires it, a model that renders from text only refuses it, and each model accepts only the image forms and sizes it publishes. With an accepted image reference `prompt` is optional. Or, on a BytePlus Seedance model only, a string: an `asset://` id of letters, digits, underscore or hyphen, or an HTTPS URL on a regional BytePlus or Volces TOS host, written exactly as it parses (no whitespace, backslash, userinfo, or upper-case scheme or host). A string is passed to the provider unchanged and never fetched; any other string, or a string on another model, is refused 400 with code `invalid_value` naming the field. Where a content policy is enforced, a string cannot be classified and the create is refused 400 with code `content_reference_unclassifiable`; upload the image instead.",
+                    "example": "https://example.tos-ap-southeast-1.bytepluses.com/first.png"
+                  },
+                  "last_frame": {
+                    "description": "The last frame, as an image upload or a string under the same rules as `input_reference`. It needs `input_reference` or `continue_from` beside it, and only Seedance 2.5, 2.0 (fast and mini too), 1.5 Pro and 1.0 Pro take it; 1.0 Pro Fast and every other model refuse it 400 with code `invalid_value`.",
+                    "example": "https://example.tos-ap-southeast-1.bytepluses.com/last.png"
+                  },
+                  "continue_from": {
+                    "description": "The id of a completed video this account made on Seedance 2.5 or 2.0 (fast and mini too); that video's last frame becomes this video's first frame, so the new clip continues the old one. Only Seedance 2.5 and 2.0 take it, and only a video created on one of them keeps a last frame; a video made before this feature opened keeps none. The provider keeps the frame for 24 hours, so continue within a day. Refused 400 beside `input_reference`, for a video still rendering, and on any other model; another account's video and an id that never existed both answer 400 `video_not_found`. It can pair with `last_frame`. Where a content policy is enforced, the frame cannot be classified and the create is refused 400 with code `content_reference_unclassifiable`."
                   }
                 }
               }
@@ -8498,7 +8541,7 @@
             }
           },
           "400": {
-            "description": "The request cannot be served as sent. `model` and `size` are required, and `seconds` must be a whole number of seconds, 1 or more. A refusal the provider made about this request is relayed with the provider's own status and its own sentence, so a parameter it requires and did not get reads as what it is rather than as a fault on this platform.",
+            "description": "The request cannot be served as sent. `model` and `size` are required, and `seconds` must be a whole number of seconds, 1 or more. A reference field the model does not take, or a string of the wrong shape, is refused with code `invalid_value` naming the field; a `continue_from` naming no video this account made is refused with code `video_not_found`; a string reference or `continue_from` under an enforced content policy is refused with code `content_reference_unclassifiable`. Nothing is held or sent for any of them. A refusal the provider made about this request is relayed with the provider's own status and its own sentence, so a parameter it requires and did not get reads as what it is rather than as a fault on this platform.",
             "headers": {
               "x-hopscotch-request-id": {
                 "$ref": "#/responseHeaders/RequestId"
@@ -9318,7 +9361,7 @@
       "get": {
         "operationId": "downloadVideo",
         "summary": "Download video content",
-        "description": "Stream the finished video's bytes for a job the provider reports completed, for the account that created it. The query string is forwarded, so a variant rides on the URL. This platform stores no video: the provider's own download window applies. A model whose provider serves no download through this door answers 400.",
+        "description": "Stream the finished video's bytes for a job the provider reports completed, for the account that created it. The query string is forwarded, so a variant rides on the URL; `variant=last_frame` serves a Seedance 2.5 or 2.0 video's last frame as an image. This platform stores no video: the provider's own download window applies. A model whose provider serves no download through this door answers 400.",
         "tags": [
           "Videos"
         ],
@@ -9348,11 +9391,11 @@
             "name": "variant",
             "in": "query",
             "required": false,
-            "description": "Forwarded to the provider unchanged.",
+            "description": "Which bytes to download. Omitted, the video. `last_frame`, for a Seedance 2.5 or 2.0 video, is the render's last frame as a JPEG image; a video without one answers 404 `video_variant_not_found`. Any other value is forwarded to the provider unchanged.",
             "schema": {
               "type": "string"
             },
-            "example": "thumbnail"
+            "example": "last_frame"
           }
         ],
         "responses": {
@@ -9413,7 +9456,7 @@
             }
           },
           "404": {
-            "description": "No video with this id is visible to this key: a video another account made and an id that never existed answer identically, and the provider is not called.",
+            "description": "No video with this id is visible to this key: a video another account made and an id that never existed answer identically, and the provider is not called. A `variant=last_frame` request for a completed video that kept no last frame answers 404 with code `video_variant_not_found`.",
             "headers": {
               "x-hopscotch-request-id": {
                 "$ref": "#/responseHeaders/RequestId"
@@ -9679,6 +9722,16 @@
       "classification": "blocked",
       "gate": "72.6",
       "reason": "Story 72.6's realtime client secret: a server holding an API key mints a short-lived, single-use secret bound to that key and one model, which a browser offers to GET /v1/realtime as a WebSocket subprotocol. It reached the source tree in the 2026-10-21 pm sync range through the release wall merge (22f019998, PR #6194) under customerApiKey, and shares the realtime door's flag: realtimeDoorEnabled in services/control-plane/src/public/routes.ts reads REALTIME_DOOR_ENABLED === 'true', which services/control-plane/wrangler.toml leaves unset in every environment until the realtime proof passes, so the path answers the pre-publication 404 endpoint_not_supported. Story 72.6 reads `review`. Nothing is published until the flag opens in production and the realtime door itself (/v1/realtime, gate 72.5) is published. Recorded in the internal site's unresolved-findings.md as SF-519."
+    },
+    "/v1/models/{resourceId}:generateContent": {
+      "classification": "blocked",
+      "gate": "no-story",
+      "reason": "POST /v1/models/{resourceId}:generateContent. Native Gemini HTTP on an exact Vertex offer, which reached origin/main in the 2026-12-02 pm sync range (e52fc8e4da, #9732) under customerApiKey and opened in production the same day (129a500d2c, #9740): VERTEX_NATIVE_HTTP_ENABLED is stage ga in feature-flags.json and \"true\" under [env.production.vars] in services/control-plane/wrangler.toml, with staging deliberately off. The resource id is vertex-ai~<model>, published per offer as uniblock.gemini_native.resource_id and methods on GET /v1/models (eligibleIndexOffer in services/control-plane/src/models/geminiResource.ts: a sellable vertex-ai offer whose upstream id maps to a native Vertex path), and the body, reply and errors are Gemini's own shapes rather than the OpenAI envelope (src/public/nativeVertexRoutes.ts, src/public/nativeVertexError.ts). No story in the ticket tree covers it: the work is tracked only as Linear PAR-39, PAR-40 and PAR-41, so there is no plan status to gate on. Whether a live, customer-reachable operation with no tracked story is published, and the Gemini-dialect error table it would need, is an owner decision, recorded in the internal site's unresolved-findings.md as SF-965. Until then it is not published. uniblock.gemini_native does not reach the artifact either: GET /v1/models publishes this overlay's own Model and ModelExtension schemas, which do not carry it, so the artifact names no operation it does not document."
+    },
+    "/v1/models/{resourceId}:streamGenerateContent": {
+      "classification": "blocked",
+      "gate": "no-story",
+      "reason": "POST /v1/models/{resourceId}:streamGenerateContent (Gemini SSE with the query alt=sse, closed at EOF). Native Gemini HTTP on an exact Vertex offer, which reached origin/main in the 2026-12-02 pm sync range (e52fc8e4da, #9732) under customerApiKey and opened in production the same day (129a500d2c, #9740): VERTEX_NATIVE_HTTP_ENABLED is stage ga in feature-flags.json and \"true\" under [env.production.vars] in services/control-plane/wrangler.toml, with staging deliberately off. The resource id is vertex-ai~<model>, published per offer as uniblock.gemini_native.resource_id and methods on GET /v1/models (eligibleIndexOffer in services/control-plane/src/models/geminiResource.ts: a sellable vertex-ai offer whose upstream id maps to a native Vertex path), and the body, reply and errors are Gemini's own shapes rather than the OpenAI envelope (src/public/nativeVertexRoutes.ts, src/public/nativeVertexError.ts). No story in the ticket tree covers it: the work is tracked only as Linear PAR-39, PAR-40 and PAR-41, so there is no plan status to gate on. Whether a live, customer-reachable operation with no tracked story is published, and the Gemini-dialect error table it would need, is an owner decision, recorded in the internal site's unresolved-findings.md as SF-965. Until then it is not published. uniblock.gemini_native does not reach the artifact either: GET /v1/models publishes this overlay's own Model and ModelExtension schemas, which do not carry it, so the artifact names no operation it does not document."
     }
   },
   "tags": [
@@ -9877,8 +9930,8 @@
       },
       {
         "example": "POST /v1/images/edits, /v1/audio/speech, /v1/audio/transcriptions, /v1/audio/translations request examples and 400/413 refusals",
-        "shapeFrom": "Request examples from the source spec on main; refusal messages transcribed from services/control-plane/src/inference/requestBody.ts (uploadRefusalFor, PAYLOAD_TOO_LARGE_SENTENCE).",
-        "note": "Model ids are illustrative. The speech id names openai-main/tts-1, the site's OpenAI account slug with the gateway's default speech model (services/gateway/src/providers/openai/createSpeech.ts); the other three keep the source spec's ids. GET /v1/models lists what a key can call. Needs a live production transcript per route."
+        "shapeFrom": "Request examples from the source spec on main; refusal messages transcribed from services/control-plane/src/inference/requestBody.ts (uploadRefusalFor, PAYLOAD_TOO_LARGE_SENTENCE); the speech missing_voice refusal transcribed from services/gateway/src/providers/deepinfra/createSpeech.ts (DeepInfraMissingVoiceError) with a model id from services/gateway/src/tests/providers/deepinfra.test.ts.",
+        "note": "Model ids are illustrative. The speech id names openai-main/gpt-4o-mini-tts, the site's OpenAI account slug with a speech model the catalog serves for audio_speech (services/control-plane/src/models/litellmCatalogue.ts mode audio_speech and the openai provider id pattern in services/control-plane/src/models/endpointFamilies.ts); the other three keep the source spec's ids. GET /v1/models lists what a key can call. Needs a live production transcript per route."
       }
     ]
   }
