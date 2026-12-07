@@ -43,7 +43,7 @@ In `GET /v1/models/{id}`, three fields inside the `uniblock` block give you the 
 {
   "deprecated_at": 1780000000000,
   "sunset_at": 1790000000000,
-  "replacement_model_id": "gpt-6-luna"
+  "replacement_model_id": "gpt-4o-mini-2"
 }
 ```
 
@@ -51,13 +51,11 @@ In `GET /v1/models/{id}`, three fields inside the `uniblock` block give you the 
 |---|---|
 | `deprecated_at` | Unix milliseconds, or null. When the model stopped being recommended. |
 | `sunset_at` | Unix milliseconds, or null. When it stops answering. |
-| `replacement_model_id` | The successor's name as the provider gives it, without our provider prefix, or null. |
+| `replacement_model_id` | The successor name the provider gave, or null. Not necessarily a callable id. |
 
-Expect `replacement_model_id` to be `null` most of the time. We only fill it in when the provider has named a successor. We never guess, because you'd act on a wrong guess and move to the wrong model.
+Expect `replacement_model_id` to be `null` most of the time. That is on purpose. We only fill it in when the provider has named a successor. We never guess, because you would act on a wrong guess and move to the wrong model.
 
-When it's set, it's the successor's name exactly as the provider writes it on their deprecation page, so **it has no provider prefix**. To call it, **add the prefix** from the model you're replacing.
-
-If you send the name without a prefix, you get `400 model_id_not_pinned`.
+When it is set, it is the provider's own spelling for the successor, copied verbatim from the provider's announcement. It is often a bare name with no provider prefix, such as `gpt-4o-mini-2`, and it is not necessarily an id you can send as `model`. A bare value sent as `model` is refused with `400` and the code `model_id_not_pinned`. Find the callable `provider/model` id in `GET /v1/models` or on the Models screen, and send that id. See [Models](/features/models).
 
 ## What happens when a model reaches its sunset
 
@@ -73,7 +71,7 @@ See [Models](/features/models).
 - **Fetch the model list instead of hard-coding it.** Every hard-coded model id is a deploy you may have to rush out later. Call `GET /v1/models` and treat the result as what’s available right now.
 - **Check** `shutdown_date `**only for the models you use.** Filter the list to the ids your app sends, and you’ll see what’s ending and when.
 - **Plan around deprecations, and treat sunsets as deadlines.** The two dates are usually months apart. That gap is your time to switch, and it’s why both dates are published.
-- **Test a replacement before you switch to it.** When `replacement_model_id` is set, it's the successor the provider named. Add the prefix from the model you're replacing, check [Model capabilities](/features/model-capabilities) for the new model, and test it before you switch. It may handle your prompts differently, cost more or less, or have different capabilities.
+- **Test a replacement before you switch to it.** When `replacement_model_id` is set, look up the callable id for that successor in `GET /v1/models` first, because the stored name is not necessarily callable. It may still handle your prompts differently, cost more or less, or have different capabilities. Check [Model capabilities](/features/model-capabilities) for the new model, and test it before you switch.
 - **Each model id belongs to one provider.** If one provider shuts a model down, another provider might still serve it under a different id and price. See [Models](https://docs.hopscotchlabs.ai/features/models.md) for how ids are structured.
 
 ## What is not here

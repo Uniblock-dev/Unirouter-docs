@@ -14,6 +14,8 @@ Request it the same way you would with the provider directly. If the provider us
 
 On `POST /v1/messages`, Anthropic's top-level `cache_control` marker, which asks for automatic caching of the prefix, is forwarded along with any markers on individual blocks when the model is served by Anthropic directly, on Google Vertex AI or on Azure. On the platform's own provider keys, a marker with a `1h` ttl is refused, at the top level or on a block, as [Parameters](/api-reference/parameters) lists. On your own provider key it keeps its ttl.
 
+On `POST /v1/chat/completions` with a Claude model served by Anthropic directly, on Google Vertex AI or on Azure, you can also place `cache_control` at the top level of the body, which asks for automatic caching, or on a user or assistant message object rather than on one of its content parts. We turn it into a cache breakpoint on the last part of that turn that can carry one, and for the top-level marker on the last message's. A turn that already carries a marker on one of its parts is left as it is. These two placements honour only `{"type": "ephemeral"}`, with no ttl or a `5m` ttl; any other value there is ignored, and a `1h` ttl there is refused on the platform's own provider keys and ignored on yours. The top-level key itself is never sent to the provider.
+
 Hopscotch has no caching setting of its own. There’s nothing in the body, nothing in a header, and nothing to turn on in the dashboard. Each provider decides whether it caches and on what terms. We don’t publish a per-provider table, because pricing changes and an outdated pricing table does more harm than having none.
 
 ## Where to find cached-token counts
