@@ -203,8 +203,8 @@ claims:
 
   - id: request-body-max-bytes
     value: "8388608"
-    means: "The maximum request body on every endpoint except POST /v1/chat/completions and POST /v1/messages. A larger one is refused 413 payload_too_large."
-    source: "services/control-plane/src/inference/requestBody.ts (MAX_INFERENCE_BODY_BYTES, inferenceBodyLimit)"
+    means: "The maximum request body on every endpoint except POST /v1/chat/completions and POST /v1/messages. A larger one is refused 413 payload_too_large. On those two endpoints it is the largest body an automatic or profile/ model id is served for; a larger one naming such an id is refused 413 with a null code."
+    source: "services/control-plane/src/inference/requestBody.ts (MAX_INFERENCE_BODY_BYTES, inferenceBodyLimit); services/control-plane/src/inference/core.ts (oversizeFeatureResponse)"
     status: shipped
     note: >-
       Quoted inside the shipped refusal sentence, so the byte figure is

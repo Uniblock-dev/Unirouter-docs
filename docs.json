@@ -93,6 +93,20 @@
                   "resources/use-cases/flashcard-and-quiz-generator",
                   "resources/use-cases/interview-coach"
                 ]
+              },
+              {
+                "group": "Productivity And Business",
+                "pages": [
+                  "resources/use-cases/receipt-and-invoice-extractor",
+                  "resources/use-cases/meeting-notes-summarizer"
+                ]
+              },
+              {
+                "group": "Lifestyle And Consumer",
+                "pages": [
+                  "resources/use-cases/travel-itinerary-planner",
+                  "resources/use-cases/interior-design-visualizer"
+                ]
               }
             ]
           }
