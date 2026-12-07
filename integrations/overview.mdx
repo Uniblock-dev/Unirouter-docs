@@ -9,7 +9,11 @@ type: "overview"
 import FeatureStatus from '/snippets/feature-status.mdx';
 import BaseUrl from '/snippets/base-url.mdx';
 
+import SdkBaseUrlNote from '/snippets/sdk-base-url-note.mdx';
+
 <FeatureStatus feature="the official-SDK compatibility proof" detail="Every page in this section changes a base URL and a key on a library we do not maintain, and nothing else. We have not published a proof run of any of them against the production hostname, so read these as instructions rather than as certifications. Each page ends with what was and was not checked." />
+
+<SdkBaseUrlNote />
 
 Every framework here works for the same reason: each already has an OpenAI-compatible provider, because each already talks to OpenAI. Point that provider at our base URL with a Hopscotch key, and the framework needs to know nothing else has changed.
 

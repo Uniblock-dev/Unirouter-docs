@@ -1,6 +1,4 @@
-Every error on the API, at every status, is one JSON object with a single
-top-level `error` key. An OpenAI client parses it with the error handling it
-already has.
+Every error on the API, at every status, is one JSON object with a single top-level `error` key. An OpenAI client parses it with the error handling it already has.
 
 ```json Error envelope
 {
@@ -24,6 +22,4 @@ already has.
 
 Branch on `type` and `code`. Both are stable. `message` is prose and may change.
 
-The `type` values are `invalid_request_error`, `authentication_error`,
-`permission_error`, `not_found_error`, `rate_limit_error`, `api_error`,
-`insufficient_quota`, and `server_error`.
+The `type` values are `invalid_request_error`, `authentication_error`, `permission_error`, `not_found_error`, `rate_limit_error`, `api_error`, `insufficient_quota`, and `server_error`.

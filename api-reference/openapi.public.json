@@ -3,7 +3,7 @@
   "info": {
     "title": "Hopscotch",
     "version": "v1",
-    "description": "An OpenAI-compatible inference API. Point an OpenAI client at https://api.hopscotchlabs.ai, give it a Hopscotch API key, and call models across providers on one prepaid balance.\n\nEvery response, errors included, matches the shape an unmodified OpenAI SDK expects."
+    "description": "An OpenAI-compatible inference API. Point an OpenAI client at https://api.hopscotchlabs.ai/v1, give it a Hopscotch API key, and call models across providers on one prepaid balance.\n\nEvery response, errors included, matches the shape an unmodified OpenAI SDK expects."
   },
   "servers": [
     {
