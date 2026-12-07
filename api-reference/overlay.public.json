@@ -5935,7 +5935,7 @@
                   "model": {
                     "type": "string",
                     "description": "The exact provider-qualified ID from GET /v1/models, for a model whose endpoint_families include audio_speech.",
-                    "example": "openai/tts-1"
+                    "example": "openai-main/gpt-4o-mini-tts"
                   },
                   "input": {
                     "type": "string",
@@ -5960,7 +5960,7 @@
                 ]
               },
               "example": {
-                "model": "openai/tts-1",
+                "model": "openai-main/gpt-4o-mini-tts",
                 "input": "Hello there.",
                 "voice": "alloy"
               }
@@ -9931,7 +9931,7 @@
       {
         "example": "POST /v1/images/edits, /v1/audio/speech, /v1/audio/transcriptions, /v1/audio/translations request examples and 400/413 refusals",
         "shapeFrom": "Request examples from the source spec on main; refusal messages transcribed from services/control-plane/src/inference/requestBody.ts (uploadRefusalFor, PAYLOAD_TOO_LARGE_SENTENCE); the speech missing_voice refusal transcribed from services/gateway/src/providers/deepinfra/createSpeech.ts (DeepInfraMissingVoiceError) with a model id from services/gateway/src/tests/providers/deepinfra.test.ts.",
-        "note": "Model ids are the source spec's examples and are illustrative; GET /v1/models lists what a key can call. Needs a live production transcript per route."
+        "note": "Model ids are illustrative. The speech id names openai-main/gpt-4o-mini-tts, the site's OpenAI account slug with a speech model the catalog serves for audio_speech (services/control-plane/src/models/litellmCatalogue.ts mode audio_speech and the openai provider id pattern in services/control-plane/src/models/endpointFamilies.ts); the other three keep the source spec's ids. GET /v1/models lists what a key can call. Needs a live production transcript per route."
       }
     ]
   }
