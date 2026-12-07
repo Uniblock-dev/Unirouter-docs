@@ -6230,7 +6230,7 @@
                   "voice": {
                     "type": "string",
                     "example": "alloy",
-                    "description": "Model-specific voice."
+                    "description": "The voice to speak with. It is sent to the model's provider unchanged, so valid values are the voices of the model named in `model`: this API keeps no list of its own. On an OpenAI speech model, `alloy` is a valid voice, and it is the voice used when the request names none. On a DeepInfra model the voices are that model's own, such as Kokoro's `af_heart`; on a VoiceDesign model the voice is built from any text sent, and a request naming none or an empty one is refused with 400 and code `missing_voice`. On Google's Chirp3 HD speech model `voice` takes a full voice name of the form `<language>-Chirp3-HD-<Name>`, for example `en-US-Chirp3-HD-Aoede`; on a Gemini TTS model it takes the bare `<Name>`. In both cases `<Name>` is one of Achernar, Achird, Algenib, Algieba, Alnilam, Aoede, Autonoe, Callirrhoe, Charon, Despina, Enceladus, Erinome, Fenrir, Gacrux, Iapetus, Kore, Laomedeia, Leda, Orus, Pulcherrima, Puck, Rasalgethi, Sadachbia, Sadaltager, Schedar, Sulafat, Umbriel, Vindemiatrix, Zephyr, Zubenelgenubi. On a VoiceDesign, Chirp3 HD or Gemini TTS model, a name outside the model's voices is refused with `param` set to `voice`; a value passed through to the provider that the provider rejects is relayed as the provider's own error. For the full voice list of any other model, use that model's provider documentation. Send `voice` on every call: some models refuse without one."
                   },
                   "response_format": {
                     "type": "string",
@@ -6311,6 +6311,18 @@
                         "type": "invalid_request_error",
                         "param": null,
                         "code": "provider_key_refused",
+                        "request_id": "REQUEST_ID"
+                      }
+                    }
+                  },
+                  "missing_voice": {
+                    "summary": "A VoiceDesign model with no voice",
+                    "value": {
+                      "error": {
+                        "message": "Speech model \"deepinfra/Qwen3-TTS-VoiceDesign\" requires \"voice\": its VoiceDesign voices are designed from that parameter, and DeepInfra refuses the request without one.",
+                        "type": "invalid_request_error",
+                        "param": "voice",
+                        "code": "missing_voice",
                         "request_id": "REQUEST_ID"
                       }
                     }
