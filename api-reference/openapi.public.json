@@ -29,6 +29,10 @@
       "description": "The Anthropic Messages API, streamed or not."
     },
     {
+      "name": "Decisions",
+      "description": "Typed answers to predicate, choice and score questions about an input."
+    },
+    {
       "name": "Usage",
       "description": "What one request recorded and cost, and what your workspace and key have spent and have left."
     },
@@ -3881,6 +3885,598 @@
           }
         ],
         "operationId": "createMessage"
+      }
+    },
+    "/v1/decisions": {
+      "post": {
+        "operationId": "createDecisions",
+        "summary": "Answer Decisions questions",
+        "description": "Ask a Jev model an ordered list of predicate, choice and score questions about an input, and read back one answer per question in the order you asked them. Select an exact model ID from GET /v1/models and check that endpoint_families includes decisions.\n\nA `safety_identifier` is required whenever any provider the router may attempt for the request is EachLabs, including through a routing profile or a fallback. A request that needs one and does not carry a valid one is refused with 400 and `param` `safety_identifier`.\n\nInput is billed at the model's published input rate. Read the settled charge with GET /v1/usage/{id}, using the x-hopscotch-request-id response header.",
+        "tags": [
+          "Decisions"
+        ],
+        "security": [
+          {
+            "customerApiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "model",
+                  "input",
+                  "questions"
+                ],
+                "properties": {
+                  "model": {
+                    "type": "string",
+                    "description": "The exact provider-qualified ID from GET /v1/models, for a model whose endpoint_families include decisions, or profile/{identifier} to select your routing profile."
+                  },
+                  "input": {
+                    "type": "string",
+                    "description": "The text the model reasons over, at most 10485760 bytes (10 MiB)."
+                  },
+                  "questions": {
+                    "type": "array",
+                    "description": "The questions to answer, in order. Each is a predicate, choice or score question.",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "description": "A true or false question, answered with a probability.",
+                          "required": [
+                            "type",
+                            "instructions"
+                          ],
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "predicate"
+                              ]
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "A label for the question. It comes back on its answer."
+                            },
+                            "instructions": {
+                              "type": "string",
+                              "description": "The question, in your own words."
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "description": "A question answered by picking one of the choices you give.",
+                          "required": [
+                            "type",
+                            "instructions",
+                            "choices"
+                          ],
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "choice"
+                              ]
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "A label for the question. It comes back on its answer."
+                            },
+                            "instructions": {
+                              "type": "string",
+                              "description": "The question, in your own words."
+                            },
+                            "choices": {
+                              "type": "array",
+                              "minItems": 2,
+                              "maxItems": 255,
+                              "description": "Between 2 and 255 distinct choices.",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "value"
+                                ],
+                                "properties": {
+                                  "value": {
+                                    "oneOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ],
+                                    "description": "The choice. A string or a boolean."
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "description": "What this choice means, for the model."
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "description": "A question answered by picking a level from a scale you define.",
+                          "required": [
+                            "type",
+                            "instructions",
+                            "levels"
+                          ],
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "score"
+                              ]
+                            },
+                            "name": {
+                              "type": "string",
+                              "description": "A label for the question. It comes back on its answer."
+                            },
+                            "instructions": {
+                              "type": "string",
+                              "description": "The question, in your own words."
+                            },
+                            "levels": {
+                              "type": "array",
+                              "description": "The levels of the scale.",
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "label"
+                                ],
+                                "properties": {
+                                  "label": {
+                                    "type": "string",
+                                    "description": "The name of the level."
+                                  },
+                                  "description": {
+                                    "type": "string",
+                                    "description": "What this level means, for the model."
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "safety_identifier": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "Required whenever any provider the router may attempt for the request is EachLabs (eachlabs/jev-1.13, eachlabs/jev-1.14), including through a routing profile or a fallback. A nonblank, stable, pseudonymous end-user identifier of at most 128 characters, for example a hashed user id."
+                  }
+                }
+              },
+              "example": {
+                "model": "eachlabs/jev-1.14",
+                "input": "The support ticket says the customer was charged twice for one order.",
+                "questions": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "instructions": "Which team should handle this ticket?",
+                    "choices": [
+                      {
+                        "value": "billing",
+                        "description": "Charges and invoices"
+                      },
+                      {
+                        "value": "technical",
+                        "description": "Bugs and outages"
+                      }
+                    ]
+                  }
+                ],
+                "safety_identifier": "hashed_user_id_7f3c9a2e"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One answer per question, in the order the questions were asked, with the tokens used.",
+            "headers": {
+              "x-hopscotch-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "model",
+                    "answers",
+                    "usage"
+                  ],
+                  "properties": {
+                    "model": {
+                      "type": "string",
+                      "description": "The model that answered."
+                    },
+                    "answers": {
+                      "type": "array",
+                      "description": "One answer per question, in question order.",
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "description": "The answer to a predicate question.",
+                            "required": [
+                              "type",
+                              "probability"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "predicate"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "probability": {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 1,
+                                "description": "The probability that the statement is true."
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "description": "The answer to a choice question.",
+                            "required": [
+                              "type",
+                              "choice",
+                              "confidence",
+                              "probabilities"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "choice"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "choice": {
+                                "oneOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "boolean"
+                                  }
+                                ],
+                                "description": "The choice picked."
+                              },
+                              "confidence": {
+                                "type": "number"
+                              },
+                              "probabilities": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "probability"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "oneOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "boolean"
+                                        }
+                                      ]
+                                    },
+                                    "probability": {
+                                      "type": "number"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "object",
+                            "description": "The answer to a score question.",
+                            "required": [
+                              "type",
+                              "score",
+                              "confidence",
+                              "probabilities"
+                            ],
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "score"
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "score": {
+                                "type": "string",
+                                "description": "The level picked."
+                              },
+                              "confidence": {
+                                "type": "number"
+                              },
+                              "probabilities": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "value",
+                                    "label",
+                                    "probability"
+                                  ],
+                                  "properties": {
+                                    "value": {
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    },
+                                    "probability": {
+                                      "type": "number"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    "usage": {
+                      "type": "object",
+                      "required": [
+                        "input_tokens",
+                        "output_tokens",
+                        "total_tokens"
+                      ],
+                      "properties": {
+                        "input_tokens": {
+                          "type": "integer"
+                        },
+                        "output_tokens": {
+                          "type": "integer"
+                        },
+                        "total_tokens": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "model": "eachlabs/jev-1.14",
+                  "answers": [
+                    {
+                      "type": "choice",
+                      "name": "category",
+                      "choice": "billing",
+                      "confidence": 0.97,
+                      "probabilities": [
+                        {
+                          "value": "billing",
+                          "probability": 0.97
+                        },
+                        {
+                          "value": "technical",
+                          "probability": 0.03
+                        }
+                      ]
+                    }
+                  ],
+                  "usage": {
+                    "input_tokens": 42,
+                    "output_tokens": 18,
+                    "total_tokens": 60
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request cannot be served as sent. A missing or invalid `safety_identifier` on a request an EachLabs provider may serve is refused with `param` set to `safety_identifier`.",
+            "headers": {
+              "x-hopscotch-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "message": "EachLabs Decisions requires a nonblank caller-supplied safety_identifier of up to 128 characters.",
+                    "type": "invalid_request_error",
+                    "param": "safety_identifier",
+                    "code": null,
+                    "request_id": "REQUEST_ID"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No key, a key of the wrong shape, or a key we reject.",
+            "headers": {
+              "x-hopscotch-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "message": "Incorrect API key provided.",
+                    "type": "authentication_error",
+                    "param": null,
+                    "code": "invalid_api_key",
+                    "request_id": "REQUEST_ID"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The request will not be paid for, and nothing was charged.",
+            "headers": {
+              "x-hopscotch-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "message": "This account does not have enough credit for the request.",
+                    "type": "insufficient_quota",
+                    "param": null,
+                    "code": "insufficient_credit",
+                    "request_id": "REQUEST_ID"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "A limit refused the request. The reply carries `Retry-After`.",
+            "headers": {
+              "x-hopscotch-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "Retry-After": {
+                "description": "Seconds to wait.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "example": 17
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "message": "Rate limit reached for this key. Try again later.",
+                    "type": "rate_limit_error",
+                    "param": null,
+                    "code": "rate_limit_exceeded",
+                    "request_id": "REQUEST_ID"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "A fault on our side. The request id is the one thing worth keeping.",
+            "headers": {
+              "x-hopscotch-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "message": "The server had an error while processing your request. Quote the request id if you contact support.",
+                    "type": "api_error",
+                    "param": null,
+                    "code": null,
+                    "request_id": "REQUEST_ID"
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Ours rather than yours. Try again shortly.",
+            "headers": {
+              "x-hopscotch-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "message": "This request cannot be served right now. Try again shortly.",
+                    "type": "api_error",
+                    "param": null,
+                    "code": null,
+                    "request_id": "REQUEST_ID"
+                  }
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The request ran past the request deadline and was terminated.",
+            "headers": {
+              "x-hopscotch-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": {
+                    "message": "This request ran longer than the limit and was terminated. Reduce the amount of work in one call and try again.",
+                    "type": "server_error",
+                    "param": null,
+                    "code": "request_deadline_exceeded",
+                    "request_id": "REQUEST_ID"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/images/generations": {

@@ -748,3 +748,24 @@ claims:
     source: "services/control-plane/openapi.json DecisionsRequest.safety_identifier, merged in Gateway-LLM PR #9893; the refusal text is the gateway's own 400 message"
     status: shipped
     used_by: ["features/decisions"]
+
+  - id: decisions-input-max-mib
+    value: "10"
+    means: "The most mebibytes (10 MiB, 10485760 bytes) a Decisions input may carry."
+    source: "services/control-plane/openapi.json DecisionsRequest at Gateway-LLM develop (input)"
+    status: shipped
+    used_by: ["features/decisions"]
+
+  - id: decisions-choices-min
+    value: "2"
+    means: "The fewest distinct choices a Decisions choice question may carry."
+    source: "services/control-plane/openapi.json DecisionsRequest at Gateway-LLM develop (choice question choices)"
+    status: shipped
+    used_by: ["features/decisions"]
+
+  - id: decisions-choices-max
+    value: "255"
+    means: "The most distinct choices a Decisions choice question may carry."
+    source: "services/control-plane/openapi.json DecisionsRequest at Gateway-LLM develop (choice question choices)"
+    status: shipped
+    used_by: ["features/decisions"]
