@@ -276,7 +276,7 @@ import OpenAI from 'openai';
 
 try {
   const completion = await client.chat.completions.create({
-    model: 'openai/gpt-4o-mini',
+    model: 'openai-main/gpt-4o-mini',
     messages: [{ role: 'user', content: 'Say hi in five words.' }],
   });
 } catch (error) {
