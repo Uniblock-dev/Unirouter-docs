@@ -148,6 +148,7 @@
               "features/responses-api",
               "features/completions-and-embeddings",
               "features/anthropic-messages",
+              "features/decisions",
               "features/usage-lookup",
               "features/videos"
             ]

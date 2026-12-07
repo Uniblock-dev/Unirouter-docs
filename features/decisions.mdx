@@ -1,0 +1,159 @@
+---
+title: "Decisions"
+description: "POST /v1/decisions answers predicate, choice and score questions over a state with a Jev model, and requires a safety_identifier on EachLabs-served requests."
+status: write-now
+gates: []
+type: concept
+---
+
+import BaseUrl from '/snippets/base-url.mdx';
+import RequestIdNote from '/snippets/request-id-note.mdx';
+
+`POST /v1/decisions` is a typed-judgment door on the same key, the same
+balance and the same usage record as everything else. You send a `state`, the
+context the model reasons over, and an ordered list of `questions`, each asked
+as one of three types: `choice`, which picks among options, `predicate`, which
+answers true or false, and `score`, which returns a number. The reply carries
+the model's answer to each question in the order you asked it.
+
+<BaseUrl />
+
+## The safety identifier
+
+Every Decisions request served by EachLabs must carry a `safety_identifier`.
+This is the rule Hopscotch enforces, not a suggestion: it applies whenever any
+provider the router may attempt for the request is EachLabs, including when the
+Jev model is reached through a routing profile or a fallback. A request that no
+EachLabs provider serves may omit it.
+
+The value is a nonblank, stable, pseudonymous identifier of the end user, at
+most 128 characters. It is neither the user's name nor their email. It is a
+hashed value you derive, for example a hash of the user id, that stays the same
+for that user across requests so the provider can apply the safety controls it
+ties to an identifier, and that reveals nothing about who they are.
+
+A request that needs one and does not carry a valid one is refused with HTTP
+400, `param` `safety_identifier`, and this message:
+
+```json 400
+{
+  "error": {
+    "message": "EachLabs Decisions requires a nonblank caller-supplied safety_identifier of up to 128 characters.",
+    "type": "invalid_request_error",
+    "param": "safety_identifier",
+    "code": null,
+    "request_id": "REQUEST_ID"
+  }
+}
+```
+
+## How to send one
+
+Send the body as JSON with your model, the `state`, the `questions` and the
+`safety_identifier`. Each entry of `questions` names its `type`, one of
+`choice`, `predicate` or `score`, and carries the fields that type needs for the
+question itself; this page shows the fields Hopscotch validates and the
+refusal it returns, and does not enumerate every field a question type carries.
+The safe path is to send a `safety_identifier` on every Decisions request,
+whether or not you expect it to land on EachLabs, so a routing profile or a
+fallback cannot put you in the refusal above.
+
+<CodeGroup>
+
+```bash curl
+curl https://api.hopscotchlabs.ai/v1/decisions \
+  -H "Authorization: Bearer ub_live_YOUR_KEY_HERE" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "eachlabs/jev-1.13",
+    "state": "The support ticket says the customer was charged twice for one order.",
+    "questions": [
+      { "type": "predicate" },
+      { "type": "choice" },
+      { "type": "score" }
+    ],
+    "safety_identifier": "hashed_user_id_7f3c9a2e"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://api.hopscotchlabs.ai/v1/decisions",
+    headers={"Authorization": "Bearer ub_live_YOUR_KEY_HERE"},
+    json={
+        "model": "eachlabs/jev-1.13",
+        "state": "The support ticket says the customer was charged twice for one order.",
+        "questions": [
+            {"type": "predicate"},
+            {"type": "choice"},
+            {"type": "score"},
+        ],
+        "safety_identifier": "hashed_user_id_7f3c9a2e",
+    },
+)
+print(response.json())
+```
+
+```typescript Node
+const response = await fetch("https://api.hopscotchlabs.ai/v1/decisions", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer ub_live_YOUR_KEY_HERE",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    model: "eachlabs/jev-1.13",
+    state: "The support ticket says the customer was charged twice for one order.",
+    questions: [
+      { type: "predicate" },
+      { type: "choice" },
+      { type: "score" },
+    ],
+    safety_identifier: "hashed_user_id_7f3c9a2e",
+  }),
+});
+console.log(await response.json());
+```
+
+</CodeGroup>
+
+Replace the key with your own from the dashboard and the `safety_identifier`
+with a hashed value that is stable per user. The `hashed_user_id_7f3c9a2e`
+above is a placeholder, not a real identifier.
+
+## Models and price
+
+The Decisions models you can call today are `eachlabs/jev-1.13` and
+`eachlabs/jev-1.14`, both served by EachLabs. Each has a context window of one
+million tokens. Check [`GET /v1/models`](/features/models) for the current list
+and their `endpoint_families`; a model is only callable here when the catalog
+lists `decisions` among its families.
+
+Input is billed at $0.044 per million tokens. Output tokens are not billed, so
+the charge for a request is set by its input alone. As with every endpoint, the
+charge lands in Activity and on your statement, and you can read it back by
+request id with [Usage lookup](/features/usage-lookup).
+
+## What this page does not cover
+
+Direct TypeSafe Jev on `/v1/systemone`, and the Luna Decisions offerings, are
+not listed in production and are not documented here. This page states the
+fields Hopscotch itself validates on a Decisions request and the refusal text it
+returns; it does not enumerate every field the question types carry, and it takes
+the request shape from the model catalog and the refusal Hopscotch returns rather
+than from a public schema.
+
+## Next
+
+<CardGroup cols={2}>
+  <Card title="Models" icon="cpu" href="/features/models">
+    How to find which endpoint families a model is offered on.
+  </Card>
+  <Card title="Usage lookup" icon="receipt" href="/features/usage-lookup">
+    Read the tokens, charge and outcome of any request by its id.
+  </Card>
+</CardGroup>
+
+<RequestIdNote />
