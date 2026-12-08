@@ -22,17 +22,15 @@ Three settings can refuse or shape a request, at three levels.
 | Guardrail | Guardrails screen | A named rule set attached to one or more keys. While attached, it replaces that key's own credit limit and zero-data-retention value. |
 | Key | Keys screen | A key's own expiry and credit limit, used only when no guardrail governs the key. |
 
-A key is governed by at most one guardrail at a time, and one guardrail can govern as many keys as
-you like. Attaching a second guardrail to a key is refused rather than stacked. A guardrail does not
-change the workspace setting for keys it does not govern.
+A key is governed by at most one guardrail at a time; attaching a second is refused rather than stacked. One guardrail can govern as many keys as you like. A guardrail does not change the workspace setting for keys it does not govern.
 
 ## The guardrail's values take over completely
 
-While a guardrail governs a key, only the guardrail's spend cap and zero-data-retention setting count. The key's own values stay saved but do nothing until you detach the guardrail.
+The key's own values stay saved but do nothing until you detach the guardrail.
 
 The two sets of values aren't combined. If the guardrail has no spend cap, the key has no spend cap either, even if you set a credit limit on the key itself.
 
-To keep this clear, the **Keys** screen won't let you edit a governed key's limits. It shows:
+The **Keys** screen won't let you edit a governed key's limits. It shows:
 
 > This key is governed by guardrail NAME, so its own limits cannot be changed.
 
@@ -91,7 +89,7 @@ A custom ceiling is a whole number of tokens, up to `2,000,000`.
 The two ceilings behave differently:
 
 - **Input ceiling:** if the estimated prompt is over the ceiling, the request is refused.
-- **Output ceiling:** never causes a refusal. Hopscotch lowers the `max_tokens` it forwards to the ceiling, or to the model's own maximum if that's lower. Requests still go through; replies are just capped in length.
+- **Output ceiling:** never causes a refusal. Hopscotch lowers the `max_tokens` it forwards to the ceiling, or to the model's own maximum if that's lower.
 
 #### Injection patterns
 
@@ -121,7 +119,7 @@ A guardrail refusal comes back as a standard OpenAI-style [error](/api-reference
 | Injection pattern | 403 | `permission_error` | `injection_pattern_matched` |
 | Sensitive data | 403 | `permission_error` | `sensitive_data_matched` |
 
-**Spend cap vs. key credit limit.** Both return `key_limit_exceeded`, because to the caller they're the same event. Read the message to tell them apart. A guardrail cap says so, for example:
+**Spend cap vs. key credit limit.** Both return `key_limit_exceeded`. Read the message to tell them apart. A guardrail cap says so, for example:
 
 > This cap is set by guardrail "prod-agents", not on the key itself.
 
@@ -170,11 +168,10 @@ You need to be the owner or an admin, and the key you want to govern must alread
   </Step>
   <Step title="Set a spend cap, or leave it off">
     Turn **Spend cap** on, enter an **Amount** in dollars such as 100.00, and choose a **Period**: Daily, Weekly
-    or Monthly. The amount is a whole number of cents above zero. With the cap off, the guardrail caps nothing.
+    or Monthly. The amount is a whole number of cents above zero.
   </Step>
   <Step title="Choose the zero-data-retention setting">
-    Under **Privacy**, pick **Workspace default**, **On** or **Off**. On routes governed keys only to
-    providers recorded as zero-data-retention. Off replaces the workspace setting with off for these keys.
+    Under **Privacy**, pick **Workspace default**, **On** or **Off**. Off replaces the workspace setting with off for these keys.
   </Step>
   <Step title="Turn on sensitive-data detectors">
     Under **Sensitive-data detection**, switch on **Email addresses**, **IP addresses**, or **Passwords, secrets
@@ -186,13 +183,13 @@ You need to be the owner or an admin, and the key you want to govern must alread
 </Steps>
 
 The form lists Provider selection, Model selection, No training, Regions, Token limits and Injection checks
-under "Coming soon". Those rules are enforced when a guardrail carries them, and the screen cannot write them yet.
+under "Coming soon".
 
 ### 2. Attach it to a key
 
 You can attach from either screen. Both do the same thing.
 
-- **From the guardrail:** on the guardrail's card, open **Keys this guardrail governs** and tick the keys. If a change doesn't save, you'll see: "The save did not finish, so the ticks above show where it stands." The ticks show what's actually saved.
+- **From the guardrail:** on the guardrail's card, open **Keys this guardrail governs** and tick the keys. If a change doesn't save, you'll see: "The save did not finish, so the ticks above show where it stands."
 - **From the key:** on the **Keys** screen, open the key's **Guardrail** cell, select **Attach to...**, and choose the guardrail. Only owners and admins see this cell.
 
 After you attach a guardrail, the key's **Edit limits** control won't change its credit limit until you detach the guardrail. It tells you which guardrail is in the way.
@@ -215,7 +212,7 @@ Refused requests show up as normal rows in **Activity**.
 
 1. Open **Activity**.
 2. Filter by key, model or date.
-3. Set the outcome filter to **refused**. The charge on these rows is zero.
+3. Set the outcome filter to **refused**.
 4. Open a row to see the exact error code and the guardrail name.
 
 The error the caller received has the same request ID, so you can match the two. See [View activity](/manage/usage-and-metering#look-up-one-request).
@@ -232,7 +229,7 @@ A false positive is a request the guardrail blocked that it should have let thro
    - **Injection patterns and allow lists:** you can't edit these in the dashboard yet. Detach the key to lift all of the guardrail's rules from it, so it runs on its own limits. Re-attach it once the rule has been changed in a supported place.
 3. **Retry and check.** Send the same request again and watch Activity. If it's still refused, the new error code tells you which rule is still blocking it.
 
-## Next steps
+## Next
 
 <CardGroup cols={2}>
   <Card title="Zero data retention" icon="shield-half" href="/manage/zero-data-retention">
