@@ -114,7 +114,6 @@ We count this way on purpose. A leaked key firing thousands of small requests ho
 
 What this means for you:
 
-- A minute of normal traffic still counts against the cap for 60 seconds, even after every request has finished.
 - On an expensive model, each request without `max_tokens` holds the model's entire maximum output. The cap can then kick in while your real spend is well under its own figure, because most of what it is counting is credit you were never going to spend.
 
 The error message uses the word "reserved". That means held. The cap clears 60 seconds after the oldest hold it counted and `Retry-After` is calculated from that same hold.
