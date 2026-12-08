@@ -31,14 +31,12 @@ needs one code path for them and tells them apart on a field rather than on a st
 Three properties of this body are worth stating because clients depend on them:
 
 - `param` and `code` are always present. When there is nothing to say they are
-  `null` rather than omitted, so a missing field never has to be told apart from
-  a null one.
+  `null` rather than omitted.
 - `request_id` is stamped on every error body, whatever produced the error. It is
   the same value as the `x-hopscotch-request-id` and `x-request-id` response
   headers.
-- No other field appears inside `error`. Nothing about our internals travels in
-  an error body, and a body that would carry anything else is replaced before it
-  leaves us.
+- No other field appears inside `error`. A body that would carry anything else
+  is replaced before it leaves us.
 
 Branch on `type` and `code`. Messages are prose written for a person, and we
 reword them; the fields are what we hold still.
@@ -142,9 +140,7 @@ read the sentence or backed off on a fixed timer, keeps working unchanged.
 
 The `Retry-After` on `upstream_rate_limited` is a figure we compute rather than
 the provider's header passed through: their number where they sent one, held
-between one and sixty seconds, and five seconds where they sent none. A wait of
-zero is never sent, and no wait longer than a minute is, whatever the provider
-asked for.
+between one and sixty seconds, and five seconds where they sent none.
 
 A provider that answers `529` rather than `429` carries the same
 `upstream_rate_limited` code, with `type` `api_error` as the status class
@@ -155,8 +151,7 @@ provider's: it says the provider serving this model is rate-limiting requests
 right now, that nothing was charged, and to retry after the number of seconds in
 `Retry-After`. It never names the provider or repeats its words, because the
 provider is already in `x-hopscotch-provider` and its own sentence is about our
-account rather than your request. The `code` and the `Retry-After` are still the
-half to branch on.
+account rather than your request.
 
 ### Provider key refusals
 
@@ -209,8 +204,8 @@ truncated non-streamed body as a failed request rather than a short answer.
 
 ## What an error never contains
 
-Our error bodies carry the fields listed above and nothing else. No stack trace, no hostname, no internal
-identifier, no detail about the shape of our own system. That is not reticence for its own sake: none of it
+No stack trace, no hostname, no internal identifier, no detail about the shape
+of our own system. That is not reticence for its own sake: none of it
 is anything you could act on, and all of it is a normal way for an error string to hand an attacker a map.
 What you get instead is the request id, and a support conversation that starts from it rather than from a
 description of what the screen said.
@@ -220,11 +215,9 @@ description of what the screen said.
 - `401`, `402`, `400`: do not retry unchanged. Change the key, the credit, or the request.
 - `429` with `rate_limit_exceeded`: retry after `Retry-After` seconds.
 - `429` with `spend_rate_exceeded`: retry after `Retry-After` seconds, and consider sending `max_tokens` so
-  each request holds less. The figure is the wait until the window has no counted hold left, so it agrees
-  with the wait the message names.
-- `429` with `upstream_rate_limited`: retry after `Retry-After` seconds. The figure is one we compute rather
-  than the provider's header passed through: their number where they sent one, held between one and sixty
-  seconds, and five seconds where they sent none.
+  each request holds less.
+- `429` with `upstream_rate_limited`: retry after `Retry-After` seconds. See
+  [how that figure is set](#rate-limits-and-spend-refusals).
 - `413` with `payload_too_large`: do not retry unchanged. Send a smaller body.
 - `413` with a `null` code on chat completions or Messages: do not retry unchanged. Name the model directly, or send a body under 8388608 bytes.
 - `429` with `provider_key_refused`: retry with backoff. It carries no `Retry-After`, but a provider's own
