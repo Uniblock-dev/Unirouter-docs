@@ -10197,6 +10197,21 @@
         }
       }
     },
+    "/v1/generations": {
+      "classification": "blocked",
+      "gate": "no-story",
+      "reason": "Juice-1 single-page design generation reached origin/main on 2026-12-08 through the fasttrack #9927 (4bc94f6b), under customerApiKey: POST /v1/generations takes a text prompt with a platform-funded workspace API key, reserves the published single-page price and answers 202 with a Location to poll; GET /v1/generations/{id} reads the job; GET /v1/generations/{id}/html downloads the finished page. DESIGN_GENERATIONS_ENABLED is registered as a permanent ops switch at ga in feature-flags.json and production carries it open through HOPSCOTCH_FLAG_DEFAULT_DESIGN_GENERATIONS_ENABLED in services/control-plane/wrangler.toml, so the routes answer in production wherever staff have offered the model. No story or decision in the ticket tree covers design generation on origin/main or on origin/develop, so there is no gate to clear and the status arbiter cannot call it shipped. Not published until an owner decides whether this is a customer product; recorded as needs-owner in the internal site's unresolved-findings.md (SF-975)."
+    },
+    "/v1/generations/{id}": {
+      "classification": "blocked",
+      "gate": "no-story",
+      "reason": "Juice-1 single-page design generation reached origin/main on 2026-12-08 through the fasttrack #9927 (4bc94f6b), under customerApiKey: POST /v1/generations takes a text prompt with a platform-funded workspace API key, reserves the published single-page price and answers 202 with a Location to poll; GET /v1/generations/{id} reads the job; GET /v1/generations/{id}/html downloads the finished page. DESIGN_GENERATIONS_ENABLED is registered as a permanent ops switch at ga in feature-flags.json and production carries it open through HOPSCOTCH_FLAG_DEFAULT_DESIGN_GENERATIONS_ENABLED in services/control-plane/wrangler.toml, so the routes answer in production wherever staff have offered the model. No story or decision in the ticket tree covers design generation on origin/main or on origin/develop, so there is no gate to clear and the status arbiter cannot call it shipped. Not published until an owner decides whether this is a customer product; recorded as needs-owner in the internal site's unresolved-findings.md (SF-975)."
+    },
+    "/v1/generations/{id}/html": {
+      "classification": "blocked",
+      "gate": "no-story",
+      "reason": "Juice-1 single-page design generation reached origin/main on 2026-12-08 through the fasttrack #9927 (4bc94f6b), under customerApiKey: POST /v1/generations takes a text prompt with a platform-funded workspace API key, reserves the published single-page price and answers 202 with a Location to poll; GET /v1/generations/{id} reads the job; GET /v1/generations/{id}/html downloads the finished page. DESIGN_GENERATIONS_ENABLED is registered as a permanent ops switch at ga in feature-flags.json and production carries it open through HOPSCOTCH_FLAG_DEFAULT_DESIGN_GENERATIONS_ENABLED in services/control-plane/wrangler.toml, so the routes answer in production wherever staff have offered the model. No story or decision in the ticket tree covers design generation on origin/main or on origin/develop, so there is no gate to clear and the status arbiter cannot call it shipped. Not published until an owner decides whether this is a customer product; recorded as needs-owner in the internal site's unresolved-findings.md (SF-975)."
+    },
     "/v1/organization/workload-insights/summary": {
       "classification": "blocked",
       "gate": "53.3",
