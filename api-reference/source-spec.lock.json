@@ -102,7 +102,7 @@
     "POST /v1/organization/projects/{project_id}/api_keys/{api_key_id}/limits": "bd254eeb688be177",
     "POST /v1/organization/projects/{project_id}/api_keys/{api_key_id}/limits/lower": "4a4e78149bd986cc",
     "POST /v1/organization/projects/{project_id}/api_keys/{api_key_id}/rotate": "4793acbddf95d43a",
-    "POST /v1/organization/projects/{project_id}/archive": "c261b90ddf8982d3",
+    "POST /v1/organization/projects/{project_id}/archive": "3fe88e4bd0c329e3",
     "POST /v1/organization/projects/{project_id}/budget_requests": "e1c3b504cfad3c9d",
     "POST /v1/organization/projects/{project_id}/budget_requests/{request_id}/decision": "6b89a7a52055bdd1",
     "POST /v1/organization/projects/{project_id}/budget_requests/{request_id}/recover": "dc8c81d16ef2afd1",
