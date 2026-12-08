@@ -8,40 +8,43 @@ type: "concept"
 
 import FeatureStatus from '/snippets/feature-status.mdx';
 
-"Zero data retention" has two meanings here, kept apart on this page.
+"Zero data retention" means two different things in this product, and this page keeps them apart.
 
-1. **A routing requirement.** Your workspace can require that a request on our provider
-   credentials goes only to a provider with published zero retention and training on inputs
-   disabled. This is shipped.
+1. **A routing requirement.** Your workspace can require that a request served on our provider
+   credentials goes only to a provider whose published retention is zero and whose training on
+   inputs is disabled. This is shipped.
 2. **A signed receipt about our own storage.** A statement, signed by us, of whether Hopscotch
-   itself holds any of your prompt or response bodies. This is coming; see the last section.
+   itself holds any of your prompt or response bodies. This is coming; the last section says how far.
 
 Neither changes what we record: metadata, never bodies. See
 [Data and privacy](/manage/data-and-privacy).
 
 ## The workspace requirement
 
-The dashboard's paragraph is the most precise description of what it does:
+The dashboard describes the requirement in one paragraph, which is also the most precise
+description of what it does:
 
 > When on, platform credentials use providers whose published retention is zero and training is
 > disabled. Requests using your workspace's own provider key are always eligible. We cannot verify
 > that provider's retention or training terms for your key.
 
-**It narrows which providers may serve a model.** When on, a request is served only
+Three consequences follow.
+
+**It narrows which providers may serve a model.** With the requirement on, a request is served only
 by a provider recorded as zero-retention and no-training. If none carries the model, the request is
 refused rather than quietly served elsewhere.
 
-**Your own provider key is always eligible.** A request on your own key runs under your
+**Your own provider key is always eligible.** A request on a key you brought runs under your own
 agreement with that provider, which we neither check nor refuse. See
 [Bring your own key](/features/bring-your-own-key).
 
 **"Recorded as" is the operative phrase.** The requirement reads what the provider publishes. It is
-a record we keep, not a test we run, and this page claims nothing about what a provider actually
+a record we keep, not a test we run, and this page makes no claim about what a provider actually
 does with a request once it has it.
 
 ### What a refused request sees
 
-A blocked request is refused before sending, with HTTP 403, type `permission_error` and code
+A blocked request is refused before it is sent, with HTTP 403, type `permission_error` and code
 `no_zdr_eligible_provider`. Nothing is charged and no credit is held.
 
 ```json 403
@@ -56,11 +59,11 @@ A blocked request is refused before sending, with HTTP 403, type `permission_err
 }
 ```
 
-The message names the model, so a developer can pick another or request a setting change.
+The message names the model, so a developer can pick another or ask for the setting to change.
 
 ### Turning it on
 
-The setting is off until set, and the row reads "Not set yet" before then. Owners and
+The setting is off until somebody sets it, and the row reads "Not set yet" before then. Owners and
 admins change it; every member can read it.
 
 <FeatureStatus
@@ -68,14 +71,14 @@ admins change it; every member can read it.
   instead="The row exists in the dashboard and is switched on for our development environment while it is tested. Where you do not see it under Settings, the requirement is not yet yours to set from the screen. When it is shown in production this page changes with it."
 />
 
-A save that cannot be published to the request path is refused rather than half-applied:
+A save is refused rather than half-applied if it cannot be published to the request path:
 
 > The requirement could not be published to the request path just now, so it was not changed. Try
 > again shortly.
 
 ### Checking a model before you rely on it
 
-The models table marks each model's eligibility: eligible, eligible through
+The models table marks each model's eligibility under the requirement: eligible, eligible through
 your own key, not eligible, or eligibility unavailable. The dashboard can check up to 40 model ids
 at a time.
 
@@ -83,15 +86,15 @@ at a time.
 
 A [guardrail](/features/guardrails) carries its own zero-data-retention choice: **On**, **Off**, or
 **Workspace default**. On a key the guardrail governs, that choice replaces the workspace setting.
-So a workspace can require it everywhere and exempt one key, or leave it off and hold
+So a workspace can require the requirement everywhere and exempt one key, or leave it off and hold
 one key to it. A guardrail refusal names the guardrail instead of the workspace:
 
 ```text
 The guardrail "eu-only" on this key requires zero-data-retention providers, and "openai-main/gpt-4o-mini" is not served by one recorded as meeting that requirement. Change the guardrail, or route this request to a provider recorded as zero-data-retention.
 ```
 
-A guardrail can also require providers not training on inputs, with the same code and a matching
-message.
+A guardrail can also require providers not training on inputs, with the same code and a message
+that says so.
 
 ## Signed receipts and your own storage bucket
 
@@ -107,11 +110,11 @@ You'll be able to register your own bucket, plus a prefix:
 - **An AWS S3 bucket:** we connect through an IAM role you create for us. The role must require the external ID `hopscotch:`.
 - **A Cloudflare R2 bucket:** we connect with a scoped API token.
 
-To check access, we write one empty (zero-byte) test file to the bucket and then delete it. We store your credentials encrypted. Then we write request telemetry to your bucket. We never write request or response bodies there.
+To check access, we write one empty (zero-byte) test file to the bucket and then delete it. We store your credentials encrypted. After that, we write request telemetry to your bucket. We never write request or response bodies there.
 
 ### Coming soon: signed receipts
 
-When you ask for a receipt, we scan everything we hold for your workspace and return a signed receipt with:
+When you ask for a receipt, we scan everything we hold for your workspace and give you a signed receipt with:
 
 - a verdict: `certified` or `unverified`
 - the reasons for that verdict, taken from a fixed list
@@ -119,13 +122,13 @@ When you ask for a receipt, we scan everything we hold for your workspace and re
 - a hash of your storage destination
 - an HMAC-SHA256 signature
 
-Receipts can be added, never edited or removed. You can list the 100 most recent.
+Receipts can be added but never edited or removed. You can list the 100 most recent.
 
 **If you disconnect your bucket,** we issue a final termination receipt and remove your stored credentials. We don't delete anything in your bucket.
 
 #### Why every receipt says `unverified` today
 
-Before we can issue a `certified` receipt, we have to scan our own storage for plaintext data, and that scan isn't built yet. Until it is, every receipt comes back `unverified` with the reason `plaintext_scan_unavailable`. We won't show these receipts on customer pages as a guarantee until they can come back `certified`.
+Before we can issue a `certified` receipt, we have to scan our own storage for plaintext data, and that scan isn't built yet. Until it is, every receipt comes back `unverified` with the reason `plaintext_scan_unavailable`. We won't show these receipts on customer pages as a guarantee until they can come back `certified`. The condition for changing this is recorded in this page's frontmatter.
 
 ## What this page does not claim
 
