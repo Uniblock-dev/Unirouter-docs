@@ -48,7 +48,7 @@ Encode the id once or send it as is. Double encoding the slash names no model an
 
 **In the dashboard.** The Models screen and the [Playground](/features/playground) show the same catalog. The Models screen has one row per model, with providers combined and price ranges shown. Open a row to see one line per provider with its callable id. Copy the `model` value from a provider line, because the combined row can’t be called.
 
-Rows with no provider identity are hidden instead of shown as a bare id. So is a model that names no endpoint it can be called on, such as chat or embeddings, when it has a price.
+Rows with no provider identity are hidden instead of shown as a bare id. So is a model that names no endpoint it can be called on, such as chat or embeddings, even when it has a price.
 
 ## A model is offered only when it is live
 
@@ -59,8 +59,7 @@ Your own provider key changes which credential serves your calls, but it can’t
 ## What a request costs
 
 A served request deducts the provider's rate at face value, with no markup. The platform fee is added when you
-buy credit, not when you spend it. See [Credits and billing](/manage/credits-and-billing). So compare the
-purchase fee, not the call price, with calling a provider directly.
+buy credit, not when you spend it. See [Credits and billing](/manage/credits-and-billing).
 
 ## How a model's rate is expressed
 

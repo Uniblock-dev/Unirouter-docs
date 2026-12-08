@@ -30,7 +30,7 @@ The key's own values stay saved but do nothing until you detach the guardrail.
 
 The two sets of values aren't combined. If the guardrail has no spend cap, the key has no spend cap either, even if you set a credit limit on the key itself.
 
-To keep this clear, the **Keys** screen won't let you edit a governed key's limits. It shows:
+The **Keys** screen won't let you edit a governed key's limits. It shows:
 
 > This key is governed by guardrail NAME, so its own limits cannot be changed.
 
@@ -119,7 +119,7 @@ A guardrail refusal comes back as a standard OpenAI-style [error](/api-reference
 | Injection pattern | 403 | `permission_error` | `injection_pattern_matched` |
 | Sensitive data | 403 | `permission_error` | `sensitive_data_matched` |
 
-**Spend cap vs. key credit limit.** Both return `key_limit_exceeded`, because to the caller they're the same event. Read the message to tell them apart. A guardrail cap says so, for example:
+**Spend cap vs. key credit limit.** Both return `key_limit_exceeded`. Read the message to tell them apart. A guardrail cap says so, for example:
 
 > This cap is set by guardrail "prod-agents", not on the key itself.
 
@@ -168,7 +168,7 @@ You need to be the owner or an admin, and the key you want to govern must alread
   </Step>
   <Step title="Set a spend cap, or leave it off">
     Turn **Spend cap** on, enter an **Amount** in dollars such as 100.00, and choose a **Period**: Daily, Weekly
-    or Monthly.
+    or Monthly. The amount is a whole number of cents above zero.
   </Step>
   <Step title="Choose the zero-data-retention setting">
     Under **Privacy**, pick **Workspace default**, **On** or **Off**. Off replaces the workspace setting with off for these keys.
@@ -189,8 +189,10 @@ under "Coming soon".
 
 You can attach from either screen. Both do the same thing.
 
-- **From the guardrail:** on the guardrail's card, open **Keys this guardrail governs** and tick the keys. If a change doesn't save, you'll see: "The save did not finish, so the ticks above show where it stands." The ticks show what's actually saved.
+- **From the guardrail:** on the guardrail's card, open **Keys this guardrail governs** and tick the keys. If a change doesn't save, you'll see: "The save did not finish, so the ticks above show where it stands."
 - **From the key:** on the **Keys** screen, open the key's **Guardrail** cell, select **Attach to...**, and choose the guardrail. Only owners and admins see this cell.
+
+After you attach a guardrail, the key's **Edit limits** control won't change its credit limit until you detach the guardrail. It tells you which guardrail is in the way.
 
 If the key already has a guardrail, you'll see:
 
