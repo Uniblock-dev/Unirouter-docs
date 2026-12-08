@@ -1386,6 +1386,10 @@ Tracked here so writers meet them where the work is; each names its unblock cond
 
     **Not on the public site, and why.** The three operations that joined the source spec (`POST /api/agents/cli-sign-in`, `POST /api/me/agents/pass`, `POST /internal/agents/pass-keys`) are outside `/v1` and never reach the artifact; no public page covers Agents sign-in, sign-out or the session store's `503` with `Retry-After`. `POST /v1/decisions` was published on `main` by PR 78 on the owner's go-ahead of 2026-12-07, after the morning pass; its `safety_identifier` rule for EachLabs is what `services/control-plane/src/inference/doorRules.ts` enforces on `origin/main`, so nothing on that page is ahead of production. Internal SF-973 records the pass.
 
+123. **The sync point moves to `origin/main` `c656df41`, and no page changes** (2026-12-08 am sync, `29400359..c656df41` on `Gateway-LLM` `origin/main`, which production runs: #9916, the monthly Agents charge read by workflow run and source computer and the `browser` agent usage kind, answered on production only through the `AgentsDoor` binding; #9918 and #9922, the Agents deploy secret guard refuses every `AGENTS_*` secret on staging and production except the two pass signing keys, plus five configuration names; #9933, the Agents sign-in pass and its ending, development only behind the `dark` flag `AGENTS_PASS_ON_EXCHANGE`). `sync-source-spec --ref origin/main` reports one hundred and thirty-six `/v1` operations, none joined, left or re-hashed, so the lock and the artifact do not move.
+
+    **Not on the public site, and why.** The four operations that joined the source spec (`POST /internal/agents/credit/run`, `POST /internal/agents/credit/run-month`, `POST /internal/agents/sign-in/pass`, `POST /internal/agents/sign-in/end`) are internal doors outside `/v1` and never reach the artifact, and no public page covers Agents charges, the `browser` kind or Agents sign-in. The deploy guard is an operator control with no customer surface. Internal SF-974 records the pass.
+
 
 ## 15. Redirects, SEO, accessibility
 
