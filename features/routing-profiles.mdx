@@ -74,12 +74,7 @@ for the full role table.
 A profile's name is yours to change at any time. Its identifier is not: once a profile is created, its
 identifier is fixed for the life of that profile.
 
-The reason is what each one is for. The name is how you find a profile in a list, and nothing downstream
-should care if you rename it as your own vocabulary changes. The identifier is what is already sitting in
-your code, in a CI config, in a teammate's script you will never read. If `profile/nightly-batch` could be
-pointed at a different identifier later, the same three words your code sends today could come to mean a
-different list of models tomorrow, with nothing in your code telling you it happened. Fixing the identifier
-is what keeps that from being possible.
+The identifier is already sitting in your code, so a change of meaning would silently retarget requests.
 
 Archiving a profile does not free its identifier, either. Once an identifier has been used in a workspace, a
 new profile cannot claim it again. There is no way to restore an archived profile: only to create a new one,
@@ -144,15 +139,14 @@ different kind of call. See [Models](/features/models) for how a plain model id 
     You can change the name later.
   </Step>
   <Step title="Enter an identifier">
-    It is what your code sends, and it cannot be changed after the profile exists. It follows the identifier
-    rules in the limits table above.
+    It cannot be changed after the profile exists, and it follows the identifier rules in the limits table above.
   </Step>
   <Step title="Add an ordered list of models">
     One primary, then up to four backups. Each model must be one you can call right now, and none may appear
-    twice. A profile holds between one and five models.
+    twice.
   </Step>
   <Step title="Save">
-    You can hold up to 20 live profiles per workspace. Archiving one frees a slot, but not its identifier.
+    Archiving a profile frees one of the 20 live slots, but not its identifier.
   </Step>
 </Steps>
 
@@ -206,12 +200,12 @@ name the profile slug you sent and no member of it; the list behind the slug is 
 |---|---|---|---|
 | `profile/<identifier>` names a profile that is archived or never existed. The two are refused identically. | 503 | `no_provider_configured` | Check the identifier on the Routing screen. Create a new profile under a new identifier if the old one is archived. |
 | None of the members of a profile can be served right now, or none of them could be routed at all. Ours to sort out where it is a routing gap. | 503 | `no_provider_configured` | Retry with backoff. Note the request id for support. |
-| `hopscotch/auto` has no list for your cost tier, or nothing on it can be served at that moment. | 404 | `model_not_available` | Create a route and make it the default. The message also suggests picking another cost tier on the Routing screen, which the dashboard cannot do today. The route never falls back to a tier you are not on. |
+| `hopscotch/auto` has no list for your cost tier, or nothing on it can be served at that moment. | 404 | `model_not_available` | Create a route and make it the default. |
 | A model in the request has been retired by its provider. | 404 | `model_not_available` | Retrying will not help. If the catalog names a `replacement_model_id`, look up its callable id in `GET /v1/models` and move to that. See [Model lifecycle](/features/model-lifecycle). |
 
 The full error envelope and the status map are on [Errors and refusals](/api-reference/errors).
 
-## Next steps
+## Next
 
 <CardGroup cols={2}>
   <Card title="Models" icon="cpu" href="/features/models">
