@@ -38,6 +38,9 @@ Three properties of this body are worth stating because clients depend on them:
 - No other field appears inside `error`. A body that would carry anything else
   is replaced before it leaves us.
 
+Branch on `type` and `code`. Messages are prose written for a person, and we
+reword them; the fields are what we hold still.
+
 ## `type`
 
 A closed set. A value outside it is not something this API can send, so a client
@@ -137,9 +140,7 @@ read the sentence or backed off on a fixed timer, keeps working unchanged.
 
 The `Retry-After` on `upstream_rate_limited` is a figure we compute rather than
 the provider's header passed through: their number where they sent one, held
-between one and sixty seconds, and five seconds where they sent none. A wait of
-zero is never sent, and no wait longer than a minute is, whatever the provider
-asked for.
+between one and sixty seconds, and five seconds where they sent none.
 
 A provider that answers `529` rather than `429` carries the same
 `upstream_rate_limited` code, with `type` `api_error` as the status class
