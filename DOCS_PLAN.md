@@ -1396,6 +1396,10 @@ Tracked here so writers meet them where the work is; each names its unblock cond
 
     **Not on the public site, and why.** The Agents pass and its ending are internal doors outside `/v1`. No public page describes what happens to a charge when settlement fails, so the retry changes no published sentence; sign-in by an emailed code was already open in every environment, so retiring its switch changes nothing a customer sees. The EachLabs price is catalog data, not a documented shape. Internal SF-975 records the pass.
 
+125. **The sync point moves to `origin/main` `d0bc97f2`, and no page changes** (2026-12-09 am sync, `4bc94f6b..d0bc97f2` on `Gateway-LLM` `origin/main`, which production runs: #9950, which moves `AGENTS_PASS_ON_EXCHANGE` to `ga` and sets it under `[env.production.vars]`, so production records Agents pass sign-ins and mints passes, and retires `USAGE_SUMMARY_PROJECTION_ENABLED` so the whole-workspace Usage summary always reads the hourly projection for the hours it covers). `sync-source-spec --ref origin/main` reports one hundred and thirty-nine `/v1` operations and the public surface unchanged, so `--write-lock` leaves the lock as it is and the artifact does not change. The one source spec change is the 404 description of `POST /internal/agents/sign-in/end`, an internal door outside `/v1`.
+
+    **Not on the public site, and why.** No public page covers Agents sign-in or the pass. The Usage summary projection changes how the dashboard's figures are summed, not what they are: a scoped view, a span the lifetime rollups answer, and any failure to read the projection's coverage still take the row read, which the projection is held to, so no published sentence changes. `check-status-gates --tracker-ref origin/main` passes. Internal SF-976 records the pass.
+
 
 ## 15. Redirects, SEO, accessibility
 
