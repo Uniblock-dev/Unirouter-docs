@@ -16,6 +16,8 @@ On `POST /v1/messages`, Anthropic's top-level `cache_control` marker, which asks
 
 On `POST /v1/chat/completions` with a Claude model served by Anthropic directly, on Google Vertex AI or on Azure, you can also place `cache_control` at the top level of the body, which asks for automatic caching, or on a user or assistant message object rather than on one of its content parts. We turn it into a cache breakpoint on the last part of that turn that can carry one, and for the top-level marker on the last message's. A turn that already carries a marker on one of its parts is left as it is. These two placements honour only `{"type": "ephemeral"}`, with no ttl or a `5m` ttl; any other value there is ignored, and a `1h` ttl there is refused on the platform's own provider keys and ignored on yours. The top-level key itself is never sent to the provider.
 
+On the same route, only the system and developer messages that open `messages` go into Anthropic's system block. A later one is sent as a user turn where it stands, with its own `cache_control`, so a note added on each turn no longer changes the cached prefix before it. On your own key, a `1h` breakpoint after a `5m` one is lowered to `5m`, as Anthropic requires.
+
 Hopscotch has no caching setting of its own. There’s nothing in the body, nothing in a header, and nothing to turn on in the dashboard. Each provider decides whether it caches and on what terms. We don’t publish a per-provider table.
 
 ## Where to find cached-token counts

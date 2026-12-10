@@ -224,6 +224,46 @@ claims:
       byte figure is customer-visible already. Production main since b3520237.
       Write the byte figure; no prose spelling is registered for it.
 
+  - id: large-body-shape-limit-4096
+    value: "4096"
+    means: "A large conversation body (over 8388608 bytes) is refused 400 request_shape_limit_exceeded past 4096 levels of JSON nesting, a number or object key longer than 4096 characters, or an object of more than 4096 members in the request structure."
+    source: "services/control-plane/src/inference/shapeLimits.ts (SHAPE_LIMITS, shapeViolationMessage); refused in services/control-plane/src/apiApp.ts as request_shape_limit_exceeded"
+    status: shipped
+    note: >-
+      Production main since 7b8d78de (#10008). Applied only to a POST /v1/chat/completions or POST /v1/messages body over 8388608 bytes; quoted in the customer-visible refusal sentence and in the control-plane spec 400 description.
+
+  - id: large-body-shape-limit-argument-values
+    value: "500000"
+    means: "A large conversation body is refused 400 request_shape_limit_exceeded when its tool call arguments and tool_use inputs hold more than 500000 values in total."
+    source: "services/control-plane/src/inference/shapeLimits.ts (SHAPE_LIMITS, shapeViolationMessage); refused in services/control-plane/src/apiApp.ts as request_shape_limit_exceeded"
+    status: shipped
+    note: >-
+      Production main since 7b8d78de (#10008). Applied only to a POST /v1/chat/completions or POST /v1/messages body over 8388608 bytes; quoted in the customer-visible refusal sentence and in the control-plane spec 400 description.
+
+  - id: large-body-shape-limit-tools
+    value: "10000"
+    means: "A large conversation body is refused 400 request_shape_limit_exceeded with more than 10000 tool definitions."
+    source: "services/control-plane/src/inference/shapeLimits.ts (SHAPE_LIMITS, shapeViolationMessage); refused in services/control-plane/src/apiApp.ts as request_shape_limit_exceeded"
+    status: shipped
+    note: >-
+      Production main since 7b8d78de (#10008). Applied only to a POST /v1/chat/completions or POST /v1/messages body over 8388608 bytes; quoted in the customer-visible refusal sentence and in the control-plane spec 400 description.
+
+  - id: large-body-shape-limit-metadata-members
+    value: "16"
+    means: "A large conversation body is refused 400 request_shape_limit_exceeded when its metadata object has more than 16 members."
+    source: "services/control-plane/src/inference/shapeLimits.ts (SHAPE_LIMITS, shapeViolationMessage); refused in services/control-plane/src/apiApp.ts as request_shape_limit_exceeded"
+    status: shipped
+    note: >-
+      Production main since 7b8d78de (#10008). Applied only to a POST /v1/chat/completions or POST /v1/messages body over 8388608 bytes; quoted in the customer-visible refusal sentence and in the control-plane spec 400 description.
+
+  - id: large-body-shape-limit-metadata-bytes
+    value: "65536"
+    means: "A large conversation body is refused 400 request_shape_limit_exceeded when its metadata object is larger than 65536 bytes (64 * 1024)."
+    source: "services/control-plane/src/inference/shapeLimits.ts (SHAPE_LIMITS, shapeViolationMessage); refused in services/control-plane/src/apiApp.ts as request_shape_limit_exceeded"
+    status: shipped
+    note: >-
+      Production main since 7b8d78de (#10008). Applied only to a POST /v1/chat/completions or POST /v1/messages body over 8388608 bytes; quoted in the customer-visible refusal sentence and in the control-plane spec 400 description.
+
   - id: request-body-max-mebibytes
     value: "eight"
     means: "The same ceiling in readable form: eight mebibytes."

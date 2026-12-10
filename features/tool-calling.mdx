@@ -113,6 +113,12 @@ match your schema emits them to you unchanged. Nothing here validates the
 arguments against the schema you sent, and nothing retries to get a better
 answer.
 
+One check runs on the way back in. To a Claude model on
+`POST /v1/chat/completions`, an earlier `tool_calls` entry whose `arguments` is
+not valid JSON, or that names no function, is refused before Anthropic is called:
+a `400` with code `invalid_tool_call_arguments`, and no charge. See
+[Errors](/api-reference/errors#status-and-code).
+
 **We do not remember a conversation.** Every request carries its whole
 `messages` array, tool results included. Nothing is stored on our side between
 turns, which is the same fact as [Data and privacy](/manage/data-and-privacy)
