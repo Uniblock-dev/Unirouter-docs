@@ -79,6 +79,14 @@ The models table marks each model's eligibility: eligible, eligible through
 your own key, not eligible, or eligibility unavailable. The dashboard can check up to 40 model ids
 at a time.
 
+On the **Models** page, the **ZDR** switch beside Sort and View keeps only models with at least one
+provider that keeps nothing; it sets the same filter as **More › Flags › ZDR**, and **Clear all** turns
+it off. Typing `zdr` in the search box offers the same filter. A model with such a provider carries a
+shield and **ZDR** on its row, card and quick look, and its own page counts its providers with zero
+data retention and lists each provider in a **Retention** row as **Zero data retention**,
+**Retains requests** or **Not verified**. Not verified means a zero-data-retention requirement never
+routes to that provider.
+
 ## Per key, through a guardrail
 
 A [guardrail](/features/guardrails) carries its own zero-data-retention choice: **On**, **Off**, or
