@@ -6,12 +6,12 @@ gates: ["5.7", "5.8"]
 type: "concept"
 ---
 
-This page lists what the product actually stores. It isn't a privacy policy or a legal document. If the two ever disagree, the published privacy policy wins.
+This page lists what the product stores. It is not a privacy policy or a legal document. If the two disagree, the published privacy policy wins.
 
 ## We record metadata about a request, not its content
 
-For every request, we record the facts we need to bill it, show it to you, and
-tell you what happened:
+For every request, we record the facts needed to bill it, show it, and
+explain what happened:
 
 - when it was made
 - which model was asked for
@@ -19,54 +19,48 @@ tell you what happened:
 - the token counts
 - what it cost
 - how long it took
-- the outcome, meaning whether it was served, refused, or failed
+- the outcome: served, refused, or failed
 
-We don't record the prompt or the response body. We don't keep a shortened copy, a hash or a sample either. The usage record has no field where either one could go.
+The prompt and the response body are never recorded: no shortened copy, hash
+or sample either. The usage record has no field for either.
 
-There is one exception. If we refuse a request because it appears to contain
-sexual content involving a minor, or intimate imagery of a person shared
-without their consent, we keep one encrypted copy of the text of its prompt,
-outside the usage record. Only Hopscotch Labs staff who are allowed to read
-customer records can read it. The text is deleted one year after the request; a
-note that the refusal happened, without the text, stays. No other refusal keeps
-any of the prompt.
+There is one exception. A request refused for apparent sexual content
+involving a minor, or intimate imagery shared without consent, keeps one
+encrypted copy of its prompt text, outside the usage record. Only Hopscotch
+Labs staff allowed to read customer records can read it. The text is deleted
+one year after the request; a note that the refusal happened, without the
+text, stays. No other refusal keeps any of the prompt.
 
-**What this means for you.** Since we never have the content, we can't:
+**What this means for you.** Since we never have the content, we cannot show
+what you sent on a past date, replay a request, or read a request back to
+check a reply.
 
-- show you what you sent on a past date
-- replay a request
-- read a request back to check whether the reply made sense
-
-We _can_ find a request by its request id and tell you what we recorded about it: when it ran, the model and provider, token counts, cost, duration, and whether it was served, refused or failed.
+We _can_ find a request by its request id and tell you what we recorded
+about it.
 
 ## The playground stores nothing either
 
-A playground run is a real request and it is recorded exactly like one made
-through the API: the same metadata, on the same key's line.
-
-Apart from the one exception above, the prompt and the reply are not stored,
-which is why the playground has no history and no shareable link. Reloading the
-screen loses the conversation. That absence is the data stance rather than a
-missing feature. See
+A playground run is a real request, recorded like an API call on the same
+key's line. Apart from the one exception above, the prompt and the reply are
+not stored, so there is no history and no shareable link. See
 [Playground](/features/playground).
 
 ## What a provider learns about who sent a request
 
 When a request runs on a Hopscotch-held key for OpenAI, Anthropic, xAI or Groq,
 including OpenAI models on Microsoft Azure and Anthropic models on Amazon
-Bedrock, we send that provider an identifier for your workspace and user,
-wherever the request type has a field for one. It lets the provider tell one
-customer's traffic from another's without seeing your own user values, and lets
-us match a provider's safety report back to the workspace it concerns.
+Bedrock, we send the provider an identifier for your workspace and user,
+wherever the request type has a field for one. Providers can tell customers'
+traffic apart without seeing your user values, and we can match a provider
+safety report to its workspace.
 
 The identifier is a keyed one-way hash of your workspace id and the top-level
 `user` field of your request. The provider cannot turn it back into either, and
 the same `user` in two workspaces gives two different identifiers. Leave `user`
 out and the identifier stands for your workspace as a whole. It replaces the
 `user` and `safety_identifier` values you sent, and `metadata.user_id` on the
-Messages API. Only `user` feeds the identifier: the other two are replaced
-without changing it. We keep the link from each identifier to its workspace,
-including after the workspace is deleted.
+Messages API; only `user` feeds the identifier. We keep the link from each
+identifier to its workspace, including after the workspace is deleted.
 
 A request on your own provider key goes out with the values you sent. See
 [Bring your own key](/features/bring-your-own-key).
@@ -77,52 +71,45 @@ A request on your own provider key goes out with the values you sent. See
 | :-- | :-- |
 | Minimum (floor) | 62 days |
 
-**Why the minimum is 62 days.** Support needs to be able to look up a request from two full billing months ago. The longest two back-to-back calendar months add up to 62 days.
+**Why 62 days.** Support must look up requests from two full billing months
+back, and the longest two back-to-back calendar months total 62 days.
 
-**If this page and the product disagree, trust the product.** The product reads the retention window from a single setting. The number on that screen is the live value.
+**If this page and the product disagree, trust the product.** The product reads
+the window from one setting, and the number on that screen is the live value.
 
 #### Your statement keeps charges after request details expire
 
-A charge and the request behind it are stored as separate records. The charge is a transaction, and the request details live in the usage record. When a usage record ages out, its transaction stays on your statement. Your spend history stays complete even after the request details are gone.
+A charge and its request are stored as separate records. When a usage record
+ages out, its transaction stays on your statement, so your spend history stays
+complete.
 
 ## Your key, and what we keep of it
 
 We keep a one-way hash of your API key, plus the non-secret parts: the prefix
 and the last four characters.
 
-So a key is shown to you once, at the moment it is created, and never again. The
-product says it in its own words:
-
-> We keep only a hash, so we cannot show it to you again or recover it for you.
-
-That is a limit on us as much as on you. Nobody at Hopscotch can read your key
-back, put it on a screen, or paste it into a support reply, because the value
-that would let them do it was never stored. See
+So a key is shown once, at creation, and never again. Nobody at Hopscotch can
+read it back, because the value that would let them do it was never stored. See
 [Create an API key](/get-started/authentication).
 
 Invitation links are handled the same way: only a hash of the link's token is
-stored, and an invitation is found by that hash rather than by anything that
-appears in a URL.
+stored, and an invitation is found by that hash.
 
 ## What we do not claim here
 
-**Nothing about what a provider does with your request.** Once a request is
-served, the provider that served it has received your prompt. What that provider
-stores, for how long, and under which terms is theirs and not ours, and this
-page makes no claim about it. If provider-side data handling matters to your use
+**Nothing about what a provider does with your request.** Once served, the
+serving provider has your prompt. What it stores, for how long, and under
+which terms is theirs, not ours. If provider-side handling matters to your use
 case, read the terms of the families you call.
 
-**No compliance certifications.** No certification or audit claim appears
-anywhere on this site, because none has been made.
+**No compliance certifications.** None has been made.
 
-**No setting that stores your bodies.** There is no option anywhere in the
-product that keeps a prompt or a reply, so there is none to look for and none
-described here.
+**No setting that stores your bodies.** No option in the product keeps a prompt
+or a reply.
 
-**Nothing on this page is about what providers keep.** The one control that
-touches that is the workspace's zero-data-retention requirement, which narrows
-the providers a request may go to. It is a routing rule, not a storage rule,
-and it has its own page: [Zero data retention](/manage/zero-data-retention).
+**Nothing on this page is about what providers keep.** The one control touching
+that is the workspace's zero-data-retention requirement, a routing rule with
+its own page: [Zero data retention](/manage/zero-data-retention).
 
 See also [Security](/manage/security) for the promises that are about
 protection rather than about storage.
