@@ -12,7 +12,7 @@ import { FeatureStatus } from '/snippets/feature-status.mdx';
 
 <FeatureStatus
   missing="a proof run of Hermes Agent against the production hostname"
-  instead="The configuration below was read from the NousResearch/hermes-agent repository's own provider, model and memory documentation on 2026-09-10. No Hermes session has been run against this API."
+  instead="The configuration below was read from the NousResearch/hermes-agent repository's own provider, model and memory documentation on 2026-09-10. The named form below was then run against this API on 2026-12-17; see the last section for what that covered."
 />
 
 ## The configuration surface
@@ -22,7 +22,7 @@ Hermes has a first-class custom OpenAI-compatible endpoint, so no plugin is need
 ```yaml ~/.hermes/config.yaml
 model:
   provider: custom
-  default: openai-main/gpt-4o-mini
+  default: z-ai/glm-5.3
   base_url: https://api.hopscotchlabs.ai/v1
   api_key: ub_live_XXXXXXXXXXXX
 ```
@@ -39,7 +39,7 @@ providers:
     api: https://api.hopscotchlabs.ai/v1
     key_env: HOPSCOTCH_API_KEY
     transport: chat_completions
-    default_model: unirouter/auto
+    default_model: z-ai/glm-5.3
 ```
 
 ```bash
@@ -56,7 +56,7 @@ Hermes reads `OPENAI_BASE_URL`, but only for its `openai-api` provider, its dire
 
 ## Pin the model id, in more places than one
 
-The pinned-id rule on [coding harnesses](/integrations/coding-harnesses) applies to `default_model`. Put `unirouter/auto` there.
+The pinned-id rule on [coding harnesses](/integrations/coding-harnesses) applies to `default_model`. Put a pinned id from [`GET /v1/models`](/features/models) there, such as `z-ai/glm-5.3`.
 
 Hermes also routes auxiliary tasks to your main model by default: vision, web summarisation and the compression that shortens long sessions. Each is its own request, and each can be pointed at a different model. Pin those too. Otherwise those tasks fail while the main loop keeps working, which is a confusing shape of failure.
 
@@ -90,7 +90,7 @@ Mint a key for Hermes rather than reusing one. [Authentication](/get-started/aut
 
 ## What we did not verify
 
-- That a Hermes session against this API succeeds. Nothing was run.
+- Run against this API on 2026-12-17: the named `providers.hopscotch` form above with `key_env`, `transport: chat_completions` and `z-ai/glm-5.3`, through `hermes chat -q` with `--provider hopscotch`. A plain reply and a turn that used Hermes's file tool both succeeded. An interactive session, delegation and the kanban board were not run, and this was a local run rather than the published proof run the status note asks for.
 - What `transport: codex_responses` sends. [Codex CLI](/integrations/codex-cli) documents the Responses endpoint this API serves, but we did not trace what Hermes sends under that name.
 - What Hermes does with the `discover_models` reply, or whether a discovered id is sent as the `model` field byte for byte. A mismatch shows as `400` with `model_id_not_pinned` or `404` with `model_not_found`, and neither costs anything.
 - Whether an auxiliary task sends an output cap of its own when the main loop does not. Hermes calls internal bounded tasks an implementation detail.

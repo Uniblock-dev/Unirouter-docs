@@ -1,0 +1,59 @@
+---
+title: "Strands Agents"
+description: "Run Strands Agents on Hopscotch through the SDK's OpenAI model provider: the base URL and key go in client_args, and the model id is a pinned id."
+status: partial
+gates: ["2.3", "2.11"]
+type: integration
+---
+
+import FeatureStatus from '/snippets/feature-status.mdx';
+
+<FeatureStatus
+  feature="the official-SDK compatibility proof"
+  detail="This page configures a class from a library we do not maintain and changes nothing else. It was run locally against the production hostname, but a published proof run is still missing."
+/>
+
+[Strands Agents](https://strandsagents.com) is an open-source SDK for building agents in Python. It reaches this API through its own OpenAI model provider, so no Hopscotch package is needed.
+
+## The settings
+
+Install the SDK with its OpenAI extra, `pip install 'strands-agents[openai]'`, then:
+
+```python
+import os
+from strands import Agent
+from strands.models.openai import OpenAIModel
+
+model = OpenAIModel(
+    client_args={
+        "base_url": "https://api.hopscotchlabs.ai/v1",
+        "api_key": os.environ["HOPSCOTCH_API_KEY"],
+    },
+    model_id="z-ai/glm-5.3",
+    params={"max_tokens": 1024},
+)
+
+agent = Agent(model=model)
+agent("Say hi in five words.")
+```
+
+**`base_url` and `api_key` go in `client_args`.** Strands passes that dictionary straight to the OpenAI SDK client it builds, so the names are the SDK's and the `/v1` belongs in the value. [Authentication](/get-started/authentication) covers the key format.
+
+**`model_id` takes a pinned id.** Use a `provider/model` string from [`GET /v1/models`](/features/models). A bare name is refused with `400`.
+
+**`params` is sent with every request.** Put `max_tokens` there so each request carries an output ceiling. A reasoning model spends part of that ceiling before it writes an answer, so leave room. [Rate limits and spend controls](/manage/spend-controls) covers the account side.
+
+## Tools
+
+A function decorated with `@tool` and passed as `Agent(tools=[...])` travels as an ordinary tool definition on the chat completions call, and the tool result goes back the same way. See [tool calling](/features/tool-calling) for what travels.
+
+## Reasoning text is dropped between turns
+
+`OpenAIModel` always streams. When a model returns reasoning text, Strands keeps it in the reply, then logs that it does not send it back in later turns of a Chat Completions conversation. The answer and the tool calls are unaffected. [Reasoning](/features/reasoning) covers what this API returns.
+
+## What we did not verify
+
+- Run against this API on 2026-12-17 with the Python SDK and `z-ai/glm-5.3`: a plain reply, and a turn that called a `@tool` function and used its result. Both succeeded.
+- The TypeScript SDK, `@strands-agents/sdk`. Not run.
+- `structured_output`, multi-agent patterns and the other model providers Strands ships. Not run.
+- Whether Strands retries a failed request, and what it surfaces from our error envelope. Not checked.
