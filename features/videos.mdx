@@ -119,8 +119,9 @@ The fields:
   false. Every other model ignores it and renders as the Sound column says.
 - `input_reference` is a reference image, the render's first frame. As an
   upload it is multipart only. An image-only model requires it; a text-only
-  model refuses it. Each model accepts only its published image forms and
-  sizes, listed below. On Seedance it may also be a string; see
+  model refuses it, and so does `deepinfra/p-video`. Each model accepts only
+  its published image forms and sizes, listed below. On Seedance it may also
+  be a string; see
   [First frame and last frame](#first-frame-and-last-frame).
 - `last_frame` and `continue_from` are Seedance only; see
   [First frame and last frame](#first-frame-and-last-frame).
@@ -148,7 +149,7 @@ no live id serves today, so check the catalog before calling one.
 | `Wan 2.2` image to video (`wan2.2-i2v-plus`), not currently served | Exactly 5; required | Same eight as the text to video model | Required | Required: PNG, JPEG or WebP, uploads totalling at most 8 MiB | Unknown |
 | `Kling v3 pro`, not currently served | 3 to 15, 4 when absent | `1280x720`, `720x1280`, `960x960` | Required; 2500 characters at most | Refused | Silent |
 | `Wan v2.6` | 5, 10 or 15; required | `1280x720`, `720x1280`, `720x720`, `960x720`, `720x960`, `1920x1080`, `1080x1920`, `1080x1080`, `1440x1080`, `1080x1440` | Required | Refused | Silent |
-| `Veo` | 1 or more, 4 when absent | `1280x720`, `720x1280`, `1920x1080`, `1080x1920` | Required | Optional image | Unknown |
+| `Veo` | 1 or more, 4 when absent | `1280x720`, `720x1280`, `1920x1080`, `1080x1920` | Required | Refused by `deepinfra/veo-3.1-fast`; unknown for `deepinfra/veo-3.1` | Unknown |
 | `Luma Ray` (`ray-3.2`), not currently served | 5 or 10; required | Any size with short edge 540, 720 or 1080 and shape `1:1`, `4:3`, `3:4`, `16:9`, `9:16` or `21:9` | Required | Refused | Unknown |
 | `Runway Gen 4 Turbo` (`gen4_turbo`), not currently served | 2 to 10 | `1280x720`, `720x1280`, `1104x832`, `832x1104`, `960x960`, `1584x672` | Optional | Required image, at most 5 MiB as a data URI | Unknown |
 | `Runway Gen 4.5` (`gen4.5`), not currently served | 2 to 10 | Same six for image to video, plus `1280x720` and `720x1280` for text to video | Required; 1000 characters at most | Optional image, at most 5 MiB as a data URI | Unknown |
