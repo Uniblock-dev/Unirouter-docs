@@ -717,8 +717,8 @@ claims:
 
   - id: video-seconds-six
     value: "6"
-    means: "Hailuo renders 6 seconds at either resolution."
-    source: "services/gateway/src/providers/minimax/videos.ts (SECONDS_AT)"
+    means: "Hailuo renders 6 seconds at either resolution; LTX 2.5 Fast renders from 6 seconds."
+    source: "services/gateway/src/providers/minimax/videos.ts (SECONDS_AT); services/control-plane/src/money/flows/admission/unitHoldVideoRequiredSeconds.ts (LTX_LENGTHS)"
     status: shipped
 
   - id: video-mebibyte-cap
@@ -730,7 +730,7 @@ claims:
 
   - id: video-seconds-ten
     value: "10"
-    means: "Hailuo renders 10 seconds at 768P sizes; Luma Ray, Wan v2.6 and Runway count 10 among their durations."
+    means: "Hailuo renders 10 seconds at 768P sizes; Luma Ray, Wan v2.6 and Runway count 10 among their durations; LTX 2.5 Fast renders at most 10 seconds at 4K, per DeepInfra's published model schema."
     source: "services/gateway/src/providers/minimax/videos.ts (SECONDS_AT); services/gateway/src/providers/luma/videos.ts (LUMA_VIDEO_SECONDS); services/gateway/src/providers/fal-ai/videos.ts (WAN_T2V seconds); services/gateway/src/providers/runway/videos.ts (RUNWAY_MODELS maxSeconds)"
     status: shipped
 
@@ -744,6 +744,12 @@ claims:
     value: "15"
     means: "Seedance 2.0, its fast and mini, and Kling render up to 15 seconds; Wan v2.6 counts 15 among its durations."
     source: "services/gateway/src/providers/byteplus/videos.ts (seedanceLimits); services/gateway/src/providers/fal-ai/videos.ts (secondsRange(3, 15), WAN_T2V seconds)"
+    status: shipped
+
+  - id: video-seconds-twenty
+    value: "20"
+    means: "LTX 2.5 Fast renders up to 20 seconds at 720p and 1080p, in steps of two seconds."
+    source: "services/control-plane/src/money/flows/admission/unitHoldVideoRequiredSeconds.ts (LTX_LENGTHS)"
     status: shipped
 
   - id: video-seconds-thirty

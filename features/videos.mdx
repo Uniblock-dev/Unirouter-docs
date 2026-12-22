@@ -110,9 +110,8 @@ The fields:
   such a model costs the same, no size is sent and the provider renders its
   own. A size must be published by the model with a per-second rate; one
   with no rate answers 400 `model_not_priceable` with `param` set to `size`
-  before anything is held, and the message lists the priced sizes. It does
-  not clear, so do not retry it. An unpublished size is likewise refused
-  before anything is held.
+  before anything is held, and the message lists the priced sizes. Do
+  not retry it. An unpublished size is refused the same way.
 - `generate_audio` is a boolean, true when absent. Only `Seedance 2.0`, fast
   and mini included, honors it: `false` renders silent video at the same
   per-second price as sound. Multipart sends `"false"`, which counts as
@@ -132,8 +131,8 @@ status and sentence.
 
 Match your pinned id's model half against the first column. `GET /v1/models`
 is authoritative where this table and the catalog disagree. Unknown means the
-serving code states no rule. A row marked not currently served names a model
-no live id serves today, so check the catalog before calling one.
+serving code states no rule. A row marked not currently served has no live
+id today, so check the catalog first.
 
 | Model | Seconds | Size | Prompt | Reference image | Sound |
 |---|---|---|---|---|---|
@@ -152,6 +151,7 @@ no live id serves today, so check the catalog before calling one.
 | `Luma Ray` (`ray-3.2`), not currently served | 5 or 10; required | Any size with short edge 540, 720 or 1080 and shape `1:1`, `4:3`, `3:4`, `16:9`, `9:16` or `21:9` | Required | Refused | Unknown |
 | `Runway Gen 4 Turbo` (`gen4_turbo`), not currently served | 2 to 10 | `1280x720`, `720x1280`, `1104x832`, `832x1104`, `960x960`, `1584x672` | Optional | Required image, at most 5 MiB as a data URI | Unknown |
 | `Runway Gen 4.5` (`gen4.5`), not currently served | 2 to 10 | Same six for image to video, plus `1280x720` and `720x1280` for text to video | Required; 1000 characters at most | Optional image, at most 5 MiB as a data URI | Unknown |
+| `LTX 2.5 Fast` (`deepinfra/LTX-2.5-Fast`) | Even numbers from 6 to 20, at most 10 at `3840x2160` and `2160x3840`; required | `1280x720`, `720x1280`, `1920x1080`, `1080x1920`, `3840x2160`, `2160x3840` | Required | Optional image | With sound |
 
 Where a model requires a duration, omitting `seconds` is refused 400 with
 nothing held; it does not fall back to 4.
