@@ -64,9 +64,11 @@ If a check keeps failing, the provider is rejecting the exact value you entered.
 
 **Check limit:** each check is a live call to the provider, so you can run 10 checks per hour. The limit covers your whole account, across every workspace and provider. If you go over, checks pause for a while. Nothing is saved during the pause, and keys you already have keep working.
 
-### One key per provider
+### Up to three keys per provider
 
-Each workspace can hold one key per provider. If you try to add a second key for the same provider, the error tells you to replace the key you have instead.
+Each workspace can hold up to three keys for one provider, in order. The first is the primary and the others are backups, and a new key always goes last. When the provider rejects the key a request is using, or says that key is out of room, the same request tries your next key for that provider. It is still free on your Hopscotch credit, and it never moves to Hopscotch's own key. A request that times out moves on too, unless it starts a job the provider may already be running. Creating a video moves to the next key only when the provider rejects the key, because a second try could start a second paid video.
+
+If your workspace already holds three keys for the provider, the error tells you to replace or remove one of them first.
 
 Replacing a key goes through the same check as adding one. We test the new value with the provider first. If the provider rejects it, your current key stays in place.
 
@@ -86,7 +88,7 @@ You can’t rename a key either. To change the credential, replace it. To change
 
 ### Remove a key
 
-Hopscotch asks you to confirm before it removes a key, and tells you what happens next: requests to that provider go back to Hopscotch’s own key immediately, and you’re billed from your Hopscotch credit as normal.
+Hopscotch asks you to confirm before it removes a key, and tells you what happens next: requests to that provider run on your next key for it, and once you have no key left for that provider they go back to Hopscotch’s own key immediately, and you’re billed from your Hopscotch credit as normal.
 
 Removal is permanent. No history is kept and there’s nothing to restore. To use the key again, you have to add it from scratch.
 
@@ -96,7 +98,7 @@ If Hopscotch stops carrying a provider you have a key for, that provider’s car
 
 <CardGroup cols={2}>
   <Card title="Bring your own key" icon="key" href="/features/bring-your-own-key">
-    What "free" precisely means, why your key is exclusive per provider, and why it never adds a
+    What "free" precisely means, why your keys are exclusive per provider, and why it never adds a
     model to your catalog.
   </Card>
   <Card title="Workspaces and members" icon="users-group" href="/manage/workspaces-and-members">
