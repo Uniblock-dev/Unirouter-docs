@@ -755,7 +755,7 @@ claims:
   - id: video-people-trusted-days
     value: "30"
     means: "A Seedance trusted file must have been made in the last 30 days."
-    source: "services/control-plane/src/errors/moderationGuidance.ts:33 (TRUSTED_ROUTE)"
+    source: "services/control-plane/src/errors/moderationGuidance.ts (TRUSTED_ROUTE)"
     status: shipped
     used_by: ["features/videos"]
 

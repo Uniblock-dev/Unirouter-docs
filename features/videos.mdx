@@ -121,8 +121,9 @@ The fields:
   upload it is multipart only. An image-only model requires it; a text-only
   model refuses it. Each model accepts only its published image forms and
   sizes, listed below. On Seedance it may also be a string; see
-  [First frame and last frame](#first-frame-and-last-frame). An image that
-  may show a real person is taken only from a trusted file; see
+  [First frame and last frame](#first-frame-and-last-frame). On `Seedance 2.0`
+  and `Seedance 2.5`, an image that may show a real person is taken only
+  from a trusted file; see
   [People in Seedance videos](#people-in-seedance-videos).
 - `last_frame` and `continue_from` are Seedance only; see
   [First frame and last frame](#first-frame-and-last-frame).
@@ -206,8 +207,9 @@ or sent for any of these.
 
 `Seedance 2.0`, fast and mini too, and `Seedance 2.5` take an image that may
 show a real person only from a trusted file made under the same BytePlus
-account. A trusted file is an original, unedited image that a
-`byteplus/ Seedream 5.0` model made from a text prompt, or a `Seedance 2.x`
+account. A trusted file is an original, unedited image that a `Seedream 5.0`
+model whose id starts with `byteplus/` made from a text prompt, or a
+`Seedance 2.x`
 video or its last frame, made in the last 30 days. On Hopscotch's BytePlus
 access that means generating the image from a text prompt on Hopscotch and
 sending that file unchanged. A Seedream edit of another image is not
@@ -221,8 +223,8 @@ example), and `Seedream 4.x` images, are refused.
 means no published proof, not no.
 
 A refused create answers `content_policy_violation` with `param` set to
-`input_reference`, on a Hopscotch-held key, and charges nothing; the status
-is the provider's own, so read it on [Errors](/api-reference/errors). A
+`input_reference`, on a Hopscotch-held key, and charges nothing, with the
+provider's own status (see [Errors](/api-reference/errors)). A
 refusal raised after accept shows as a failed job on poll, which settles at
 nothing. Then send a trusted file, or pick a model whose
 `people_input.accepts` is `yes` if the catalog lists one.
