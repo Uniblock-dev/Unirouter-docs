@@ -752,6 +752,13 @@ claims:
     source: "services/gateway/src/providers/byteplus/videos.ts (seedanceLimits)"
     status: shipped
 
+  - id: video-people-trusted-days
+    value: "30"
+    means: "A Seedance trusted file must have been made in the last 30 days."
+    source: "services/control-plane/src/errors/moderationGuidance.ts:33 (TRUSTED_ROUTE)"
+    status: shipped
+    used_by: ["features/videos"]
+
   - id: video-luma-short-edge-540
     value: "540"
     means: "The smallest short edge, in pixels, a Luma Ray size may carry."
