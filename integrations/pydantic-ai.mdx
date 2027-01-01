@@ -26,7 +26,7 @@ from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 
 model = OpenAIChatModel(
-    "openai-main/gpt-4o-mini",
+    "z-ai/glm-5.3",
     provider=OpenAIProvider(
         base_url="https://api.hopscotchlabs.ai/v1",
         api_key=os.environ["HOPSCOTCH_API_KEY"],
@@ -73,7 +73,7 @@ it.
 
 ## What else is specific to this framework
 
-**The model name is a plain string, so nothing is validated locally.** The type is a union of `str` with a literal list of OpenAI's own model names, and the bare `str` in that union means the literals are editor autocompletion rather than a gate. `OpenAIChatModel("openai-main/gpt-4o-mini")` is accepted as written and the id is checked where it should be, by us, at request time. This is the opposite of [LlamaIndex's](/integrations/llamaindex) behaviour and it is the friendlier one.
+**The model name is a plain string, so nothing is validated locally.** The type is a union of `str` with a literal list of OpenAI's own model names, and the bare `str` in that union means the literals are editor autocompletion rather than a gate. `OpenAIChatModel("z-ai/glm-5.3")` is accepted as written and the id is checked where it should be, by us, at request time. This is the opposite of [LlamaIndex's](/integrations/llamaindex) behaviour and it is the friendlier one.
 
 **There is no default model.** An `Agent` is constructed with one, so nothing here
 can send a bare id you did not write.
@@ -130,9 +130,12 @@ no default flow calls the catalog or embeddings. Read from the
 `models/__init__.py` and `exceptions.py`, plus that repository's own
 `docs/models/openai.md`, which is the source of the published page.
 
-**Not checked.** That a call configured this way succeeds against our hostname.
-Nothing on this page has been executed. The base URL answers requests; a published
-proof run against it is still missing.
+**Run against this API.** On 2026-12-17 we ran the configuration above with
+`z-ai/glm-5.3`: a plain run, a structured output with a Pydantic model as
+`output_type`, and a tool call through `@agent.tool_plain`. All three succeeded.
+A bare id, `gpt-4o-mini`, raised `ModelHTTPError` with status `400`, our error
+envelope in `body` and `x-request-id` in `headers`, as described above. This was
+a local run, not the published proof run the status note asks for.
 
 **Not checked either.** Which library version renamed the model class. An earlier
 name for `OpenAIChatModel` is referred to by other projects' own migrations, and

@@ -22,7 +22,7 @@ import os
 from llama_index.llms.openai_like import OpenAILike
 
 llm = OpenAILike(
-    model="openai-main/gpt-4o-mini",
+    model="z-ai/glm-5.3",
     api_base="https://api.hopscotchlabs.ai/v1",
     api_key=os.environ["HOPSCOTCH_API_KEY"],
     is_chat_model=True,
@@ -47,7 +47,7 @@ if modelname not in ALL_AVAILABLE_MODELS:
     raise ValueError(f"Unknown model {modelname!r}. Please provide a valid OpenAI model name...")
 ```
 
-Every model id here is a `provider/model` pair, so none is in that dictionary. The class refuses `openai-main/gpt-4o-mini` even though it would accept `gpt-4o-mini`. The refusal is a `ValueError` raised in your own process, not a `400` from us. LlamaIndex reads `metadata` during a call, so it surfaces from an ordinary `complete` or `chat`, not at construction.
+Every model id here is a `provider/model` pair, so none is in that dictionary. The class refuses `z-ai/glm-5.3`, and every other id this API serves, before a request is sent. The refusal is a `ValueError` raised in your own process, not a `400` from us. LlamaIndex reads `metadata` during a call, so it surfaces from an ordinary `complete` or `chat`, not at construction.
 
 `OpenAILike` avoids this. It overrides `metadata` and uses the `context_window`, `is_chat_model` and `is_function_calling_model` you pass, with no lookup.
 
@@ -65,7 +65,7 @@ LlamaIndex calls the OpenAI SDK directly and does not appear to wrap its excepti
 
 **Checked.** The `api_base` argument on both classes and the `OPENAI_API_BASE` fallback, `api_key` and `OPENAI_API_KEY`, the `OpenAILike` arguments and the `is_chat_model` default of `False`, the plain class's lookup against `ALL_AVAILABLE_MODELS`, that `OpenAILike` overrides `metadata`, and that `Settings.embed_model` and `Settings.llm` resolve to OpenAI defaults when unset. These come from the `run-llama/llama_index` main branch and the published API reference for both classes.
 
-**Not checked.** That a call configured this way succeeds against our hostname. Nothing here has been executed. The base URL answers requests; a published proof run against it is still missing.
+**Run against this API.** On 2026-12-17 we ran the `OpenAILike` configuration above with `z-ai/glm-5.3`: `complete`, `stream_complete`, and a tool call through `chat_with_tools` with `is_function_calling_model=True`. All three succeeded. The plain `OpenAI` class, given the same id, raised the `ValueError` quoted above. This was a local run, not the published proof run the status note asks for.
 
 **Not checked either.** Which exact embedding model the default resolves to. The resolution code shows an `OpenAIEmbedding` that reaches an embeddings endpoint, but we did not confirm the model name from current source. This page does not print one, because the fact that matters is that this API does not serve embeddings yet.
 

@@ -229,7 +229,8 @@
               "integrations/vercel-ai-sdk",
               "integrations/langchain",
               "integrations/llamaindex",
-              "integrations/pydantic-ai"
+              "integrations/pydantic-ai",
+              "integrations/strands-agents"
             ]
           },
           {
